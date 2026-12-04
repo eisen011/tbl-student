@@ -374,8 +374,8 @@ h3{font-size:1.1rem}
 <div class="modal-box">
 <div class="modal-header"><h3>Score of 1 &#8212; Please Explain</h3><button class="modal-close" onclick="closeJustifyModal()">&times;</button></div>
 <div class="modal-body">
-<p class="justify-prompt">You scored <strong id="justifyCrit"></strong> as <strong>1 (Never)</strong> for <strong id="justifyName"></strong>. A score of 1 indicates this teammate never demonstrates this behavior. Please provide a brief explanation so we can understand the context.</p>
-<textarea class="justify-ta" id="justifyText" placeholder="Please describe why you gave a score of 1 for this criterion..."></textarea>
+<p class="justify-prompt">You scored <strong id="justifyCrit"></strong> as <strong id="justifyScoreDesc">1 (Never)</strong> for <strong id="justifyName"></strong>. Low scores flag important feedback for the teaching team. Please provide a brief explanation so we can understand the context.</p>
+<textarea class="justify-ta" id="justifyText" placeholder="Please describe why you gave this score..."></textarea>
 </div>
 <div class="modal-footer">
 <button class="btn btn-secondary" onclick="closeJustifyModal()">Cancel</button>
@@ -700,14 +700,17 @@ function renderReviewForm(teammate){
 
 let pendingJustify={email:'',critId:'',score:0,btn:null};
 function selectScore(email,critId,score,btn){
-  if(score===1){
-    // Show justification modal
+  if(score<=2){
+    // Show justification modal for scores of 1 or 2
     pendingJustify={email:email,critId:critId,score:score,btn:btn};
     const critLabel=CRITERIA.find(c=>c.id===critId)?.label||critId;
     const tmName=getTeammates().find(t=>t.email===email)?.name||'this teammate';
+    const scoreDesc=score===1?'1 (Never)':'2 (Rarely)';
+    document.getElementById('justifyScoreDesc').textContent=scoreDesc;
     document.getElementById('justifyCrit').textContent=critLabel;
     document.getElementById('justifyName').textContent=tmName;
     document.getElementById('justifyText').value=submissions[email]?.justifications?.[critId]||'';
+    document.getElementById('justifyText').placeholder='Please describe why you gave a score of '+score+' for this criterion...';
     document.getElementById('justifyModal').style.display='flex';
     document.getElementById('justifyText').focus();
     return;
