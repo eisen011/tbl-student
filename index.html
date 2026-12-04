@@ -248,6 +248,33 @@ h3{font-size:1.1rem}
   .fp-step{padding:.6rem .15rem;font-size:.72rem}.fp-num{width:18px;height:18px;font-size:.65rem;margin-right:.15rem}
   .login-card{padding:2rem 1.5rem}.resume-banner{flex-direction:column;text-align:center}.rb-left{justify-content:center}
 }
+/* Modal overlay */
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(44,42,38,.5);z-index:1000;display:flex;align-items:center;justify-content:center;padding:1rem;animation:fadeIn .2s ease}
+.modal-box{background:var(--surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);max-width:520px;width:100%;max-height:85vh;overflow-y:auto;animation:fadeUp .3s ease}
+.modal-header{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-header h3{font-family:'Fraunces',serif;font-size:1.1rem}
+.modal-close{background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text-muted);padding:.25rem}
+.modal-close:hover{color:var(--text)}
+.modal-body{padding:1.25rem 1.5rem}
+.modal-footer{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;gap:.5rem;justify-content:flex-end}
+/* Justification textarea in modal */
+.justify-prompt{font-size:.9rem;color:var(--text-secondary);margin-bottom:.75rem;line-height:1.5}
+.justify-prompt strong{color:var(--err)}
+.justify-ta{width:100%;min-height:80px;padding:.65rem .85rem;border:1.5px solid var(--border);border-radius:var(--radius);font-family:inherit;font-size:.9rem;resize:vertical;outline:none}
+.justify-ta:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(45,90,61,.1)}
+/* Rubric viewer */
+.rubric-link{display:inline-flex;align-items:center;gap:.3rem;font-size:.85rem;color:var(--accent);cursor:pointer;font-weight:500;text-decoration:underline;text-underline-offset:2px;background:none;border:none;font-family:inherit;margin-bottom:1rem}
+.rubric-link:hover{color:var(--accent-hover)}
+.rubric-table{width:100%;border-collapse:collapse;font-size:.82rem;margin:.75rem 0}
+.rubric-table th{background:var(--accent);color:#fff;padding:.5rem .6rem;text-align:left;font-weight:600}
+.rubric-table td{padding:.45rem .6rem;border-bottom:1px solid var(--border)}
+.rubric-table tr:nth-child(even) td{background:var(--surface-alt)}
+.rubric-section{margin-bottom:1.25rem}
+.rubric-section h4{font-family:'Fraunces',serif;font-size:.95rem;margin-bottom:.5rem;color:var(--text)}
+.rubric-section p{font-size:.85rem;color:var(--text-secondary);line-height:1.5;margin-bottom:.5rem}
+.rubric-weight{display:inline-block;padding:.2rem .5rem;border-radius:4px;font-size:.75rem;font-weight:700;margin-left:.4rem}
+.rubric-weight.w40{background:#DBEAFE;color:#1E40AF}
+.rubric-weight.w60{background:#FEF3C7;color:#B45309}
 </style>
 </head>
 <body>
@@ -330,6 +357,61 @@ h3{font-size:1.1rem}
     </div>
   </div>
 </div>
+<!-- Score justification modal -->
+<div class="modal-overlay" id="justifyModal" style="display:none">
+<div class="modal-box">
+<div class="modal-header"><h3>Score of 1 &#8212; Please Explain</h3><button class="modal-close" onclick="closeJustifyModal()">&times;</button></div>
+<div class="modal-body">
+<p class="justify-prompt">You scored <strong id="justifyCrit"></strong> as <strong>1 (Never)</strong> for <strong id="justifyName"></strong>. A score of 1 indicates this teammate never demonstrates this behavior. Please provide a brief explanation so we can understand the context.</p>
+<textarea class="justify-ta" id="justifyText" placeholder="Please describe why you gave a score of 1 for this criterion..."></textarea>
+</div>
+<div class="modal-footer">
+<button class="btn btn-secondary" onclick="closeJustifyModal()">Cancel</button>
+<button class="btn btn-primary" onclick="confirmJustification()">Confirm Score</button>
+</div>
+</div>
+</div>
+
+<!-- Rubric viewer modal -->
+<div class="modal-overlay" id="rubricModal" style="display:none">
+<div class="modal-box" style="max-width:640px">
+<div class="modal-header"><h3>Scoring Rubrics</h3><button class="modal-close" onclick="document.getElementById('rubricModal').style.display='none'">&times;</button></div>
+<div class="modal-body">
+<div class="rubric-section">
+<h4>Part 1: Quantitative Assessment of Teammates <span class="rubric-weight w40">40% of TM grade</span></h4>
+<p>Score each teammate on 6 criteria based on their TBL performance throughout the Thread. For each criterion, 24 points are possible per teammate (6 criteria &times; 4 points max).</p>
+<table class="rubric-table">
+<tr><th>Criterion</th><th>Always (4)</th><th>Often (3)</th><th>Sometimes (2)</th><th>Never (1)</th></tr>
+<tr><td>Active listening &amp; participation</td><td colspan="4" style="text-align:center;color:var(--text-muted);font-style:italic">Rate 1&#8211;4</td></tr>
+<tr><td>Well prepared for team activities</td><td colspan="4" style="text-align:center;color:var(--text-muted);font-style:italic">Rate 1&#8211;4</td></tr>
+<tr><td>Clear when explaining things</td><td colspan="4" style="text-align:center;color:var(--text-muted);font-style:italic">Rate 1&#8211;4</td></tr>
+<tr><td>Gives useful feedback to others</td><td colspan="4" style="text-align:center;color:var(--text-muted);font-style:italic">Rate 1&#8211;4</td></tr>
+<tr><td>Listens &amp; understands others</td><td colspan="4" style="text-align:center;color:var(--text-muted);font-style:italic">Rate 1&#8211;4</td></tr>
+<tr><td>Respects opinions &amp; feelings</td><td colspan="4" style="text-align:center;color:var(--text-muted);font-style:italic">Rate 1&#8211;4</td></tr>
+</table>
+</div>
+<div class="rubric-section">
+<h4>Part 2: Qualitative Assessment &#8212; Your Written Feedback <span class="rubric-weight w60">60% of TM grade</span></h4>
+<p>Faculty evaluate the narrative feedback you write for your teammates using this rubric. Write 2&#8211;3 sentences per question, per teammate.</p>
+<p><strong>Q1:</strong> What is the single most valuable contribution this person makes to your team?<br><strong>Q2:</strong> What is the single most important thing this person could do to help your team more effectively?</p>
+<table class="rubric-table">
+<tr><th>Faculty Criterion</th><th>Meets (3)</th><th>Somewhat (2)</th><th>Does Not Meet (1)</th></tr>
+<tr><td>Specific behaviors clearly described?</td><td>Useful to receiver</td><td>Marginally useful</td><td>Not useful</td></tr>
+<tr><td>Content &amp; tone constructive?</td><td>Useful to receiver</td><td>Marginally useful</td><td>Not useful</td></tr>
+<tr><td>Descriptive rather than evaluative?</td><td>Useful to receiver</td><td>Marginally useful</td><td>Not useful</td></tr>
+<tr><td>Formatting requirements met?</td><td>Useful to receiver</td><td>Marginally useful</td><td>Not useful</td></tr>
+</table>
+<p style="font-size:.82rem;color:var(--text-muted);margin-top:.5rem">Maximum qualitative score: 12 points (4 criteria &times; 3 points). Your qualitative grade = (points earned / 12) &times; 100%.</p>
+</div>
+<div class="rubric-section" style="margin-bottom:0">
+<h4>TM Score Calculation</h4>
+<p>TM Score = Quantitative (40%) + Qualitative (60%)</p>
+<p style="font-size:.82rem;color:var(--text-muted)">Example: Quantitative 89.6% &times; 0.4 = 35.84, Qualitative 83.3% &times; 0.6 = 50.0 &#8594; TM Score = 85.8%</p>
+</div>
+</div>
+</div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -564,6 +646,7 @@ function renderReviewForm(teammate){
   let html='<div class="review-card"><h2>Review for '+teammate.name+'</h2>';
   html+='<p class="rc-sub">Team '+teammate.team+' \u00b7 '+teammate.group+' Group'+(isSub?' \u00b7 <span style="color:var(--success);font-weight:600">\u2713 Submitted</span>':'')+'</p>';
   html+='<div class="rc-section-title"><span class="rc-icon">\ud83d\udcca</span> Quantitative Evaluation</div>';
+  html+='<button class="rubric-link" onclick="document.getElementById(\'rubricModal\').style.display=\'flex\'">View Scoring Rubric &rarr;</button>';
   html+='<p style="font-size:.85rem;color:var(--text-secondary);margin-bottom:.85rem;">Rate '+firstName(teammate.name)+' from 1 (Below Expectations) to 4 (Exceeds Expectations) on each criterion.</p>';
   html+='<div class="score-criteria">';
   CRITERIA.forEach((c,ci)=>{const sv=sc[c.id]||0;
@@ -586,7 +669,43 @@ function renderReviewForm(teammate){
   html+='</div></div></div>';area.innerHTML=html;
 }
 
-function selectScore(email,critId,score,btn){btn.parentElement.querySelectorAll('.score-btn').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');document.getElementById('sl_'+critId).textContent=SCORE_LABELS[score];document.getElementById('crit_'+critId).classList.add('scored');if(!submissions[email])submissions[email]={};if(!submissions[email].scores)submissions[email].scores={};submissions[email].scores[critId]=score;saveSubmissions();}
+let pendingJustify={email:'',critId:'',score:0,btn:null};
+function selectScore(email,critId,score,btn){
+  if(score===1){
+    // Show justification modal
+    pendingJustify={email:email,critId:critId,score:score,btn:btn};
+    const critLabel=CRITERIA.find(c=>c.id===critId)?.label||critId;
+    const tmName=getTeammates().find(t=>t.email===email)?.name||'this teammate';
+    document.getElementById('justifyCrit').textContent=critLabel;
+    document.getElementById('justifyName').textContent=tmName;
+    document.getElementById('justifyText').value=submissions[email]?.justifications?.[critId]||'';
+    document.getElementById('justifyModal').style.display='flex';
+    document.getElementById('justifyText').focus();
+    return;
+  }
+  applyScore(email,critId,score,btn);
+}
+function applyScore(email,critId,score,btn){
+  btn.parentElement.querySelectorAll('.score-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById('sl_'+critId).textContent=SCORE_LABELS[score];
+  document.getElementById('crit_'+critId).classList.add('scored');
+  if(!submissions[email])submissions[email]={};
+  if(!submissions[email].scores)submissions[email].scores={};
+  submissions[email].scores[critId]=score;
+  saveSubmissions();
+}
+function confirmJustification(){
+  const text=document.getElementById('justifyText').value.trim();
+  if(text.length<10){toast('Please provide a brief explanation (at least a sentence).');return;}
+  const p=pendingJustify;
+  if(!submissions[p.email])submissions[p.email]={};
+  if(!submissions[p.email].justifications)submissions[p.email].justifications={};
+  submissions[p.email].justifications[p.critId]=text;
+  applyScore(p.email,p.critId,p.score,p.btn);
+  closeJustifyModal();
+}
+function closeJustifyModal(){document.getElementById('justifyModal').style.display='none';}
 function onNarrativeInput(email){autoSaveReview(email);const v=document.getElementById('nf_valuable'),im=document.getElementById('nf_improvement');
   if(v){const sc=countSentences(v.value);document.getElementById('cc_val').textContent=v.value.length+' chars';const sh=document.getElementById('sh_val');sh.textContent=sc+'/2 sentences';sh.className='sentence-hint'+(sc>=2?' ok':'');}
   if(im){const sc=countSentences(im.value);document.getElementById('cc_imp').textContent=im.value.length+' chars';const sh=document.getElementById('sh_imp');sh.textContent=sc+'/2 sentences';sh.className='sentence-hint'+(sc>=2?' ok':'');}
