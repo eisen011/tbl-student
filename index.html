@@ -214,6 +214,17 @@ h3{font-size:1.1rem}
 .no-data-note{background:var(--surface-alt);border:1px dashed var(--border);border-radius:var(--radius);padding:1rem;text-align:center;font-size:.88rem;color:var(--text-muted);margin-top:.5rem}
 .empty-thread{opacity:.75}.empty-thread .archive-header h3{color:var(--text-muted)}
 .locked-thread{opacity:.85}.locked-thread .archive-header h3{color:var(--warn)}
+
+/* Late submission gate */
+.late-gate{text-align:center;padding:3rem 2rem;max-width:480px;margin:2rem auto;animation:fadeUp .4s ease-out}
+.late-gate-icon{font-size:3rem;margin-bottom:1rem}
+.late-gate h2{font-family:'Fraunces',serif;margin-bottom:.75rem;color:var(--text)}
+.late-gate p{color:var(--text-secondary);line-height:1.6}
+.late-gate-form{display:flex;gap:.75rem;margin-top:1.5rem;justify-content:center;flex-wrap:wrap}
+.late-gate-form input{padding:.75rem 1rem;border:1.5px solid var(--border);border-radius:var(--radius);font-family:inherit;font-size:1rem;width:260px;text-align:center;text-transform:uppercase;letter-spacing:.08em;font-weight:600;background:var(--bg)}
+.late-gate-form input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(45,90,61,.1);outline:none}
+.late-gate-contact{margin-top:1.5rem;font-size:.85rem;color:var(--text-muted)}
+.late-gate-contact a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
 .page-header-row{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
 .export-btns{display:flex;gap:.4rem;flex-shrink:0;padding-top:.25rem}
 
@@ -435,6 +446,16 @@ const PA_GET_REVIEWS_URL = 'https://default1d6b1707baa94a3da8f8deabfb3d46.7b.env
 // STATE
 // ================================================================
 let APP_DATA=null,APP_CONFIG=null,currentUser=null,submissions={};
+
+// Late submission codes — one per thread. Change these any time.
+const LATE_CODES={
+  'Thread 1':'LATE-T1-2030',
+  'Thread 2':'LATE-T2-2030',
+  'Thread 3':'LATE-T3-2030',
+  'Thread 4':'LATE-T4-2030'
+};
+// Track which threads have been unlocked this session
+const lateUnlocked={};
 let pendingEmail='',codeExpiresAt=null,codeTimerInterval=null,currentReviewIdx=0;
 
 const CRITERIA=[
@@ -634,6 +655,13 @@ function renderDashboard(){
 // ================================================================
 function renderSubmitPage(){
   const teammates=getTeammates();if(!teammates.length){document.getElementById('reviewFormArea').innerHTML='<div class="empty-state"><h3>No teammates found</h3><p>Your team roster hasn\u2019t been loaded yet.</p></div>';return;}
+  // Late submission gate
+  if(isSubmissionLocked()&&!isLateUnlocked()){
+    const dl=APP_DATA.meta.deadline;
+    document.getElementById('formProgress').innerHTML='';
+    document.getElementById('reviewFormArea').innerHTML='<div class="late-gate"><div class="late-gate-icon">&#128274;</div><h2>Submission Deadline Has Passed</h2><p>The deadline for '+APP_DATA.meta.thread+' was <strong>'+formatDeadline(dl)+'</strong>.</p><p style="margin-top:.75rem;color:var(--text-secondary)">If Dr. Eisenmann has granted you a late submission, enter your code below.</p><div class="late-gate-form"><input type="text" id="lateCodeInput" placeholder="Enter late submission code" autocomplete="off" onkeydown="if(event.key===\'Enter\')tryLateCode()"><button class="btn btn-primary" onclick="tryLateCode()">Unlock</button></div><div class="login-err" id="lateCodeErr" style="display:none;margin-top:.75rem;"></div><p class="late-gate-contact">Contact: <a href="mailto:kathryn.eisenmann@utoledo.edu">kathryn.eisenmann@utoledo.edu</a></p></div>';
+    return;
+  }
   const fp=document.getElementById('formProgress');fp.innerHTML='';
   teammates.forEach((t,i)=>{const isDone=submissions[t.email]?.submitted;const sub=submissions[t.email];const hasDraft=sub&&!isDone&&(sub.valuable||sub.improvement||Object.keys(sub.scores||{}).length>0);
     const step=document.createElement('div');step.className='fp-step'+(i===currentReviewIdx?' active':'')+(isDone?' done':'')+(hasDraft&&!isDone?' draft':'');
@@ -733,6 +761,36 @@ function navReview(dir){const tm=getTeammates();const next=currentReviewIdx+dir;
 // ================================================================
 // Admin/test account bypass — sees everything regardless of deadlines
 function isTestAccount(){return currentUser&&currentUser.email.toLowerCase()==='kathryn.eisenmann@utoledo.edu';}
+// Check if submission deadline has passed for the current thread
+function isSubmissionLocked(){
+  if(isTestAccount())return false;
+  const dl=APP_DATA.meta.deadline;
+  if(!dl)return false;
+  return new Date()>new Date(dl);
+}
+// Check if late submission has been unlocked for current thread
+function isLateUnlocked(){
+  const thr=APP_DATA.meta.thread;
+  return !!lateUnlocked[thr]||!!sessionStorage.getItem('late_'+thr);
+}
+// Attempt to unlock late submission with a code
+function tryLateCode(){
+  const input=document.getElementById('lateCodeInput');
+  const err=document.getElementById('lateCodeErr');
+  const code=input.value.trim().toUpperCase();
+  const thr=APP_DATA.meta.thread;
+  if(code===LATE_CODES[thr]?.toUpperCase()){
+    lateUnlocked[thr]=true;
+    sessionStorage.setItem('late_'+thr,'1');
+    err.style.display='none';
+    renderSubmitPage();
+    toast('Late submission unlocked for '+thr);
+  }else{
+    err.textContent='Invalid code. Please check with Dr. Eisenmann.';
+    err.style.display='block';
+    input.value='';input.focus();
+  }
+}
 // Check if a thread's deadline has passed (feedback can be released)
 function isThreadReleased(thr){
   // Map thread names to their deadlines. For now, only Thread 1 has a deadline in the data.
