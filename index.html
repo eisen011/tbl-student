@@ -225,6 +225,36 @@ h3{font-size:1.1rem}
 .late-gate-form input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(45,90,61,.1);outline:none}
 .late-gate-contact{margin-top:1.5rem;font-size:.85rem;color:var(--text-muted)}
 .late-gate-contact a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+
+/* Admin panel */
+.admin-panel{margin-bottom:2rem;animation:fadeUp .4s ease-out}
+.admin-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;gap:1rem;flex-wrap:wrap}
+.admin-header h2{font-family:'Fraunces',serif;color:var(--accent)}
+.admin-badge{background:var(--accent);color:#fff;font-size:.75rem;font-weight:700;padding:.25rem .65rem;border-radius:20px;text-transform:uppercase;letter-spacing:.04em}
+.admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.75rem;margin-bottom:1.25rem}
+.admin-stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:.85rem 1rem;text-align:center}
+.admin-stat .as-val{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:700;color:var(--accent)}
+.admin-stat .as-label{font-size:.78rem;color:var(--text-muted);margin-top:.15rem}
+.admin-team{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:.5rem;overflow:hidden}
+.admin-team-hdr{padding:.7rem 1rem;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:background .2s;gap:.75rem}
+.admin-team-hdr:hover{background:var(--surface-alt)}
+.admin-team-hdr .at-name{font-weight:600;font-size:.9rem}
+.admin-team-hdr .at-prog{font-size:.8rem;color:var(--text-secondary)}
+.admin-team-hdr .at-bar{flex:1;max-width:120px;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.admin-team-hdr .at-fill{height:100%;border-radius:3px;background:var(--accent);transition:width .3s}
+.admin-team-hdr .at-toggle{font-size:.7rem;color:var(--text-muted);transition:transform .2s}
+.admin-team.open .at-toggle{transform:rotate(180deg)}
+.admin-team-body{display:none;padding:0 1rem .75rem;border-top:1px solid var(--border)}
+.admin-team.open .admin-team-body{display:block}
+.admin-student{display:flex;align-items:center;gap:.65rem;padding:.45rem 0;border-bottom:1px solid rgba(0,0,0,.04);font-size:.85rem}
+.admin-student:last-child{border-bottom:none}
+.admin-student .as-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-student .as-status{font-size:.75rem;font-weight:600;padding:.2rem .5rem;border-radius:12px}
+.as-status.done{background:var(--success-light);color:var(--success)}
+.as-status.pending{background:var(--warn-light);color:var(--warn)}
+.admin-filter{display:flex;gap:.5rem;flex-wrap:wrap}
+.admin-filter button{padding:.35rem .75rem;border:1px solid var(--border);border-radius:20px;background:var(--surface);font-family:inherit;font-size:.78rem;cursor:pointer;transition:all .2s;color:var(--text-secondary)}
+.admin-filter button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
 .page-header-row{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
 .export-btns{display:flex;gap:.4rem;flex-shrink:0;padding-top:.25rem}
 
@@ -354,6 +384,7 @@ h3{font-size:1.1rem}
       <div id="allDoneBanner"></div><div id="resumeBanner"></div><div id="syncBar"></div>
       <div class="deadline-bar" id="deadlineBar"><div class="dl-left"><span class="dl-icon" id="dlIcon">&#128197;</span><div class="dl-text"><strong>Submission Deadline:</strong> <span id="deadlineText"></span></div></div><div class="dl-time" id="deadlineTime"></div></div>
       <div class="dash-cards" id="dashCards"></div>
+      <div id="adminPanel"></div>
       <div class="team-section"><h2>Team <span id="teamNum"></span> &#8212; <span id="teamGroup"></span> Group</h2><div class="team-members" id="teamMembers"></div></div>
     </div>
     <div class="page" id="page-submit"><div class="form-progress" id="formProgress"></div><div id="reviewFormArea"></div></div>
@@ -648,6 +679,49 @@ function renderDashboard(){
     const el=document.createElement('div');el.className='team-member clickable';
     el.innerHTML='<div class="tm-avatar">'+getInitials(t.name)+'</div><div class="tm-info"><div class="tm-name">'+t.name+'</div><div class="tm-role">'+(isDone?'Submitted '+formatShortDate(sub.submittedAt):(hasDraft?'Draft in progress':'Teammate'))+'</div></div><span class="tm-status '+sc+'">'+st+'</span>';
     el.onclick=()=>{currentReviewIdx=i;showPage('submit');renderSubmitPage();};mc.appendChild(el);});
+  // Admin panel for test account
+  renderAdminPanel();
+}
+
+let adminFilter='all';
+function renderAdminPanel(){
+  const panel=document.getElementById('adminPanel');
+  if(!isTestAccount()){panel.innerHTML='';return;}
+  const allStudents=APP_DATA.students.filter(s=>!s.email.toLowerCase().includes('test.student')&&s.email.toLowerCase()!=='kathryn.eisenmann@utoledo.edu');
+  const teams={};allStudents.forEach(s=>{if(!teams[s.team])teams[s.team]={group:s.group,students:[]};teams[s.team].students.push(s);});
+  const teamNums=Object.keys(teams).map(Number).sort((a,b)=>a-b);
+  // NOTE: submissions object only has data for the admin's own reviews.
+  // Real status would come from SharePoint. For now show roster structure.
+  const totalStudents=allStudents.length;
+  const totalTeams=teamNums.length;
+  const blueCount=allStudents.filter(s=>s.group==='Blue').length;
+  const goldCount=allStudents.filter(s=>s.group==='Gold').length;
+  const filtered=adminFilter==='all'?teamNums:teamNums.filter(t=>teams[t].group.toLowerCase()===adminFilter);
+
+  let html='<div class="admin-panel"><div class="admin-header"><div><h2>&#128737; Administrator View</h2></div><span class="admin-badge">Admin</span></div>';
+  html+='<div class="admin-stats"><div class="admin-stat"><div class="as-val">'+totalStudents+'</div><div class="as-label">Students</div></div>';
+  html+='<div class="admin-stat"><div class="as-val">'+totalTeams+'</div><div class="as-label">Teams</div></div>';
+  html+='<div class="admin-stat"><div class="as-val">'+blueCount+'</div><div class="as-label">Blue Group</div></div>';
+  html+='<div class="admin-stat"><div class="as-val">'+goldCount+'</div><div class="as-label">Gold Group</div></div></div>';
+  html+='<div class="admin-filter"><button class="'+(adminFilter==='all'?'active':'')+'" onclick="adminFilter=\'all\';renderAdminPanel()">All Teams</button>';
+  html+='<button class="'+(adminFilter==='blue'?'active':'')+'" onclick="adminFilter=\'blue\';renderAdminPanel()">Blue</button>';
+  html+='<button class="'+(adminFilter==='gold'?'active':'')+'" onclick="adminFilter=\'gold\';renderAdminPanel()">Gold</button></div>';
+  html+='<div style="margin-top:.75rem">';
+  filtered.forEach(tn=>{
+    const t=teams[tn];const ct=t.students.length;
+    const groupTag=t.group==='Blue'?'🔵':'🟡';
+    html+='<div class="admin-team" id="adminTeam'+tn+'"><div class="admin-team-hdr" onclick="document.getElementById(\'adminTeam'+tn+'\').classList.toggle(\'open\')">';
+    html+='<span class="at-name">'+groupTag+' Team '+tn+'</span>';
+    html+='<span class="at-prog">'+ct+' student'+(ct>1?'s':'')+'</span>';
+    html+='<span class="at-toggle">▼</span></div>';
+    html+='<div class="admin-team-body">';
+    t.students.forEach(s=>{
+      html+='<div class="admin-student"><span class="as-name">'+s.name+'</span><span class="as-email" style="font-size:.75rem;color:var(--text-muted);flex-shrink:0">'+s.email.split('@')[0]+'</span></div>';
+    });
+    html+='</div></div>';
+  });
+  html+='</div></div>';
+  panel.innerHTML=html;
 }
 
 // ================================================================
