@@ -213,6 +213,7 @@ h3{font-size:1.1rem}
 .t1{background:#DBEAFE;color:#1E40AF}.t2{background:#E0E7FF;color:#4338CA}.t3{background:#FCE7F3;color:#BE185D}.t4{background:#FEF3C7;color:#B45309}
 .no-data-note{background:var(--surface-alt);border:1px dashed var(--border);border-radius:var(--radius);padding:1rem;text-align:center;font-size:.88rem;color:var(--text-muted);margin-top:.5rem}
 .empty-thread{opacity:.75}.empty-thread .archive-header h3{color:var(--text-muted)}
+.locked-thread{opacity:.85}.locked-thread .archive-header h3{color:var(--warn)}
 .page-header-row{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
 .export-btns{display:flex;gap:.4rem;flex-shrink:0;padding-top:.25rem}
 
@@ -730,6 +731,18 @@ function navReview(dir){const tm=getTeammates();const next=currentReviewIdx+dir;
 // ================================================================
 // PEER FEEDBACK ARCHIVE
 // ================================================================
+// Admin/test account bypass — sees everything regardless of deadlines
+function isTestAccount(){return currentUser&&currentUser.email.toLowerCase()==='kathryn.eisenmann@utoledo.edu';}
+// Check if a thread's deadline has passed (feedback can be released)
+function isThreadReleased(thr){
+  // Map thread names to their deadlines. For now, only Thread 1 has a deadline in the data.
+  // Future threads will have their own deadlines added here or pulled from config.
+  const deadlines={'Thread 1':APP_DATA.meta.deadline};
+  const dl=deadlines[thr];
+  if(!dl)return false; // No deadline set = not released
+  return new Date()>new Date(dl);
+}
+
 function renderPeerFeedbackArchive(){
   const container=document.getElementById('peerFeedbackArchive');const byThread={};const threadKey=APP_DATA.meta.thread;
   byThread[threadKey]={class:APP_DATA.meta.class,reviews:[]};
@@ -738,13 +751,18 @@ function renderPeerFeedbackArchive(){
       byThread[threadKey].reviews.push({scores:fw.scores,valuable:fw.valuable,improvement:fw.improvement});});});
   let html='';const threadOrder=['Thread 4','Thread 3','Thread 2','Thread 1'];
   threadOrder.forEach(thr=>{const data=byThread[thr];const hasData=data&&data.reviews.length>0;const n=hasData?data.reviews.length:0;const thrNum=thr.replace('Thread ','');const thrClass='t'+thrNum;
-    html+='<div class="archive-thread'+(hasData?'':' empty-thread')+'"><div class="archive-header'+(hasData?' open':'')+'" onclick="toggleArchive(this)">';
-    html+='<div><span class="thread-label '+thrClass+'">'+thr+'</span><h3 style="margin-top:.25rem">'+thr+(hasData?' \u2014 '+(data.class||APP_DATA.meta.class):'')+'</h3></div>';
+    const released=isThreadReleased(thr)||isTestAccount();
+    const showData=hasData&&released;
+    const locked=hasData&&!released;
+    html+='<div class="archive-thread'+(showData?'':(locked?' locked-thread':' empty-thread'))+'"><div class="archive-header'+(showData?' open':'')+'" onclick="toggleArchive(this)">';
+    html+='<div><span class="thread-label '+thrClass+'">'+thr+'</span><h3 style="margin-top:.25rem">'+thr+(showData?' \u2014 '+(data.class||APP_DATA.meta.class):'')+'</h3></div>';
     html+='<div class="ah-right">';
-    if(hasData)html+='<span class="ah-score">'+n+' review'+(n!==1?'s':'')+'</span>';
+    if(locked)html+='<span class="ah-score" style="color:var(--warn);font-weight:500;font-family:\'DM Sans\',sans-serif;font-size:.85rem;">\ud83d\udd12 Available after deadline</span>';
+    else if(showData)html+='<span class="ah-score">'+n+' review'+(n!==1?'s':'')+'</span>';
     else html+='<span class="ah-score" style="color:var(--text-muted);font-weight:500;font-family:\'DM Sans\',sans-serif;font-size:.85rem;">Not yet available</span>';
-    html+='<span class="ah-chevron">\u25bc</span></div></div><div class="archive-body'+(hasData?' open':'')+'">';
-    if(!hasData){html+='<div class="no-data-note">Peer feedback for '+thr+' will appear here once the review cycle is complete and results are released.</div>';}
+    html+='<span class="ah-chevron">\u25bc</span></div></div><div class="archive-body'+(showData?' open':'')+'">';
+    if(locked){html+='<div class="no-data-note" style="border-color:var(--warn);background:var(--warn-light);color:var(--warn);">Peer feedback for '+thr+' will be available after the submission deadline passes. Check back after '+formatDeadline(APP_DATA.meta.deadline)+'.</div>';}
+    else if(!hasData){html+='<div class="no-data-note">Peer feedback for '+thr+' will appear here once the review cycle is complete and results are released.</div>';}
     else{const avgScores=[0,0,0,0,0,0];data.reviews.forEach(fb=>{fb.scores.forEach((s,i)=>{avgScores[i]+=s;});});
       const avgStrs=avgScores.map(s=>(s/n).toFixed(1));const overallAvg=(avgScores.reduce((a,b)=>a+b,0)/(n*6)).toFixed(2);
       html+='<div class="score-summary">';SCORE_ABBREV.forEach((lab,i)=>{html+='<div class="score-pill"><span class="sp-label">'+lab+'</span><span class="sp-val">'+avgStrs[i]+'</span></div>';});
@@ -765,13 +783,18 @@ function renderFacultyFeedbackArchive(){
   const byThread={};myReviews.forEach(r=>{if(!byThread[r.t])byThread[r.t]=[];byThread[r.t].push(r);});
   let html='';const threadOrder=['Thread 4','Thread 3','Thread 2','Thread 1'];
   threadOrder.forEach(thr=>{const reviews=byThread[thr];const hasData=reviews&&reviews.length>0;const thrNum=thr.replace('Thread ','');const thrClass='t'+thrNum;
-    html+='<div class="archive-thread'+(hasData?'':' empty-thread')+'"><div class="archive-header'+(hasData?' open':'')+'" onclick="toggleArchive(this)">';
+    const released=isThreadReleased(thr)||isTestAccount();
+    const showData=hasData&&released;
+    const locked=hasData&&!released;
+    html+='<div class="archive-thread'+(showData?'':(locked?' locked-thread':' empty-thread'))+'"><div class="archive-header'+(showData?' open':'')+'" onclick="toggleArchive(this)">';
     html+='<div><span class="thread-label '+thrClass+'">'+thr+'</span><h3 style="margin-top:.25rem">Faculty Review \u2014 '+thr+'</h3></div>';
     html+='<div class="ah-right">';
-    if(hasData){const r=reviews[0];html+='<span class="ah-score" style="color:var(--gold)">'+r.qt+'/12 ('+r.tp.toFixed(1)+'%)</span>';}
+    if(locked)html+='<span class="ah-score" style="color:var(--warn);font-weight:500;font-family:\'DM Sans\',sans-serif;font-size:.85rem;">\ud83d\udd12 Available after deadline</span>';
+    else if(showData){const r=reviews[0];html+='<span class="ah-score" style="color:var(--gold)">'+r.qt+'/12 ('+r.tp.toFixed(1)+'%)</span>';}
     else html+='<span class="ah-score" style="color:var(--text-muted);font-weight:500;font-family:\'DM Sans\',sans-serif;font-size:.85rem;">Not yet available</span>';
-    html+='<span class="ah-chevron">\u25bc</span></div></div><div class="archive-body'+(hasData?' open':'')+'">';
-    if(!hasData){html+='<div class="no-data-note">Faculty feedback for '+thr+' will appear here once faculty have completed their review and scores are released.</div>';}
+    html+='<span class="ah-chevron">\u25bc</span></div></div><div class="archive-body'+(showData?' open':'')+'">';
+    if(locked){html+='<div class="no-data-note" style="border-color:var(--warn);background:var(--warn-light);color:var(--warn);">Faculty feedback for '+thr+' will be available after the submission deadline passes.</div>';}
+    else if(!hasData){html+='<div class="no-data-note">Faculty feedback for '+thr+' will appear here once faculty have completed their review and scores are released.</div>';}
     else{const r=reviews[0];
       html+='<div class="fac-score-grid">';
       [{label:'Specific Behaviors Described',val:r.bs},{label:'Constructive Tone',val:r.ts},{label:'Descriptive vs. Evaluative',val:r.ds},{label:'Length & Formatting',val:r.fs}].forEach(sc=>{
