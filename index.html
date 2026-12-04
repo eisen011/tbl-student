@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TBL Peer Review &#8212; Student Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#FAFAF8;--surface:#FFF;--surface-alt:#F5F3EE;--border:#E8E4DC;
+  --text:#2C2A26;--text-secondary:#6B6660;--text-muted:#9C9590;
+  --accent:#2D5A3D;--accent-light:#E8F0EB;--accent-hover:#1E4A2D;
+  --gold:#B8860B;--gold-light:#FFF8E7;--gold-border:#E8D5A0;
+  --blue-tag:#1E40AF;--blue-light:#EFF6FF;
+  --success:#16A34A;--success-light:#DCFCE7;
+  --warn:#CA8A04;--warn-light:#FEF9C3;
+  --err:#DC2626;--err-light:#FEF2F2;
+  --shadow-sm:0 1px 2px rgba(44,42,38,.06);--shadow-md:0 4px 12px rgba(44,42,38,.08);
+  --shadow-lg:0 8px 30px rgba(44,42,38,.12);
+  --radius:10px;--radius-lg:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Fraunces',serif;font-weight:600}
+h1{font-size:1.75rem;letter-spacing:-.02em}
+h2{font-size:1.35rem;letter-spacing:-.01em}
+h3{font-size:1.1rem}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+@keyframes checkPop{0%{transform:scale(0)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* LOGIN */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#FAFAF8 0%,#F0EDE6 50%,#E8F0EB 100%);padding:1.5rem;position:relative;overflow:hidden}
+.login-wrap::before{content:'';position:absolute;top:-30%;right:-20%;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(45,90,61,.06) 0%,transparent 70%);pointer-events:none}
+.login-wrap::after{content:'';position:absolute;bottom:-20%;left:-15%;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(184,134,11,.04) 0%,transparent 70%);pointer-events:none}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);width:100%;max-width:440px;padding:2.5rem 2rem;position:relative;z-index:1;animation:fadeUp .5s ease-out}
+.login-brand{text-align:center;margin-bottom:2rem}
+.login-brand .icon{width:56px;height:56px;background:var(--accent);border-radius:14px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:1rem;box-shadow:0 4px 12px rgba(45,90,61,.2)}
+.login-brand .icon svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.login-brand h1{margin-bottom:.25rem}.login-brand p{color:var(--text-secondary);font-size:.95rem}
+.login-field{margin-bottom:1.25rem}
+.login-field label{display:block;font-size:.85rem;font-weight:600;color:var(--text-secondary);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.04em}
+.login-field input{width:100%;padding:.75rem 1rem;border:1.5px solid var(--border);border-radius:var(--radius);font-family:inherit;font-size:1rem;color:var(--text);background:var(--bg);transition:border-color .2s,box-shadow .2s;outline:none}
+.login-field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(45,90,61,.1)}
+.login-field input::placeholder{color:var(--text-muted)}
+.login-err{display:none;background:var(--err-light);color:var(--err);font-size:.85rem;padding:.6rem .8rem;border-radius:var(--radius);margin-bottom:1rem;border:1px solid #FECACA;animation:fadeIn .2s ease}
+.login-btn{width:100%;padding:.85rem;background:var(--accent);color:#fff;border:none;border-radius:var(--radius);font-family:inherit;font-size:1rem;font-weight:600;cursor:pointer;transition:background .2s,transform .1s,box-shadow .2s;box-shadow:0 2px 8px rgba(45,90,61,.2)}
+.login-btn:hover{background:var(--accent-hover);box-shadow:0 4px 16px rgba(45,90,61,.25)}
+.login-btn:active{transform:scale(.98)}.login-btn:disabled{opacity:.6;cursor:not-allowed}
+.login-hint{text-align:center;margin-top:1.25rem;font-size:.82rem;color:var(--text-muted);line-height:1.5}
+.code-sent-msg{display:flex;align-items:center;gap:.5rem;background:var(--success-light);border:1px solid #BBF7D0;border-radius:var(--radius);padding:.65rem .85rem;margin-bottom:1rem;font-size:.88rem;color:var(--success);animation:fadeUp .3s ease}
+.code-sent-msg strong{color:var(--text)}
+.code-input-wrap input{text-align:center;font-size:1.5rem;font-weight:700;letter-spacing:.6em;padding-left:1.2em;font-family:'DM Sans',sans-serif}
+.code-actions{text-align:center;margin-top:1rem;display:flex;align-items:center;justify-content:center;gap:.5rem}
+.code-link{background:none;border:none;color:var(--accent);font-family:inherit;font-size:.85rem;font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.code-link:hover{color:var(--accent-hover)}.code-sep{color:var(--border);font-size:.8rem}
+.code-timer{text-align:center;margin-top:.6rem;font-size:.78rem;color:var(--text-muted)}
+
+/* APP SHELL */
+.app-shell{display:none;min-height:100vh}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-sm)}
+.topbar-left{display:flex;align-items:center;gap:.75rem}
+.topbar-logo{width:36px;height:36px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.topbar-logo svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.topbar-title{font-family:'Fraunces',serif;font-size:1.05rem;font-weight:600;white-space:nowrap}
+.topbar-thread{font-size:.8rem;color:var(--text-muted);margin-left:.5rem;white-space:nowrap}
+.topbar-right{display:flex;align-items:center;gap:1rem}
+.topbar-user{display:flex;align-items:center;gap:.5rem;font-size:.9rem;color:var(--text-secondary)}
+.topbar-avatar{width:32px;height:32px;border-radius:50%;background:var(--accent-light);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;flex-shrink:0}
+.topbar-logout{font-size:.82rem;color:var(--text-muted);background:none;border:1px solid var(--border);padding:.35rem .75rem;border-radius:var(--radius);cursor:pointer;font-family:inherit;transition:all .2s;white-space:nowrap}
+.topbar-logout:hover{border-color:var(--text-muted);color:var(--text)}
+
+/* NAV TABS */
+.nav-tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border);padding:0 1.5rem;gap:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.nav-tab{padding:.85rem 1.25rem;font-family:inherit;font-size:.9rem;font-weight:500;color:var(--text-muted);background:none;border:none;border-bottom:2.5px solid transparent;cursor:pointer;transition:all .2s;position:relative;white-space:nowrap}
+.nav-tab:hover{color:var(--text-secondary)}
+.nav-tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.nav-tab .tab-badge{position:absolute;top:6px;right:4px;width:8px;height:8px;background:var(--err);border-radius:50%;display:none}
+
+/* MAIN */
+.main-content{max-width:1000px;margin:0 auto;padding:1.5rem}
+.page{display:none}.page.active{display:block;animation:fadeIn .3s ease}
+
+/* DASHBOARD */
+.dash-greeting{margin-bottom:1.5rem}.dash-greeting h1{margin-bottom:.25rem}.dash-greeting p{color:var(--text-secondary);font-size:.95rem}
+.dash-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+.dash-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;box-shadow:var(--shadow-sm);transition:box-shadow .2s,transform .2s;border-left:3px solid var(--border)}
+.dash-card:hover{box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.dc-label{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:.5rem}
+.dc-value{font-family:'Fraunces',serif;font-size:1.75rem;font-weight:700;color:var(--text);line-height:1.1}
+.dc-sub{font-size:.8rem;color:var(--text-secondary);margin-top:.3rem}
+.c-accent{border-left-color:var(--accent)}.c-gold{border-left-color:var(--gold)}.c-warn{border-left-color:var(--warn)}.c-success{border-left-color:var(--success)}
+
+/* DEADLINE */
+.deadline-bar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.15rem 1.5rem;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow-sm);margin-bottom:1.5rem;gap:1rem}
+.deadline-bar.urgent{border-color:var(--err);background:var(--err-light)}
+.deadline-bar.complete{border-color:var(--success);background:var(--success-light)}
+.dl-left{display:flex;align-items:center;gap:.6rem}.dl-icon{font-size:1.25rem}
+.dl-text{font-size:.92rem}.dl-text strong{font-weight:700}
+.dl-time{font-family:'Fraunces',serif;font-size:1.15rem;font-weight:700;color:var(--accent);white-space:nowrap}
+.deadline-bar.urgent .dl-time{color:var(--err)}.deadline-bar.complete .dl-time{color:var(--success)}
+
+/* TEAM */
+.team-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;box-shadow:var(--shadow-sm);margin-bottom:1.5rem}
+.team-section h2{margin-bottom:1rem}
+.team-members{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.65rem}
+.team-member{display:flex;align-items:center;gap:.75rem;padding:.8rem 1rem;background:var(--surface-alt);border-radius:var(--radius);border:1px solid var(--border);transition:all .2s;animation:slideIn .3s ease backwards}
+.team-member:nth-child(2){animation-delay:.05s}.team-member:nth-child(3){animation-delay:.1s}.team-member:nth-child(4){animation-delay:.15s}.team-member:nth-child(5){animation-delay:.2s}.team-member:nth-child(6){animation-delay:.25s}
+.team-member.self{background:var(--accent-light);border-color:rgba(45,90,61,.25)}
+.team-member.clickable{cursor:pointer}.team-member.clickable:hover{border-color:var(--accent);box-shadow:var(--shadow-sm)}
+.tm-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;flex-shrink:0}
+.team-member.self .tm-avatar{background:var(--accent);color:#fff}
+.team-member:not(.self) .tm-avatar{background:var(--border);color:var(--text-secondary)}
+.tm-info{flex:1;min-width:0}.tm-name{font-weight:600;font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm-role{font-size:.76rem;color:var(--text-muted)}
+.tm-status{font-size:.7rem;padding:.2rem .5rem;border-radius:20px;font-weight:600;white-space:nowrap;flex-shrink:0}
+.tm-status.done{background:var(--success-light);color:var(--success)}
+.tm-status.pending{background:var(--warn-light);color:var(--warn)}
+.tm-status.draft{background:var(--blue-light);color:var(--blue-tag)}
+.tm-status.self-tag{background:var(--accent-light);color:var(--accent)}
+
+/* BANNERS */
+.all-done{background:var(--success-light);border:1px solid #BBF7D0;border-radius:var(--radius-lg);padding:1.5rem;text-align:center;margin-bottom:1.5rem}
+.all-done .ad-icon{font-size:2rem;margin-bottom:.5rem}.all-done h3{color:var(--success);margin-bottom:.25rem}.all-done p{color:var(--text-secondary);font-size:.9rem}
+.resume-banner{background:var(--blue-light);border:1px solid #BFDBFE;border-radius:var(--radius-lg);padding:1.1rem 1.25rem;margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;animation:fadeUp .3s ease}
+.rb-left{display:flex;align-items:center;gap:.65rem}.rb-icon{font-size:1.3rem;flex-shrink:0}.rb-text{font-size:.9rem;color:var(--text);line-height:1.4}.rb-text strong{font-weight:700}
+.rb-btn{padding:.5rem 1rem;background:var(--blue-tag);color:#fff;border:none;border-radius:var(--radius);font-family:inherit;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap;box-shadow:0 2px 6px rgba(30,64,175,.2)}
+.rb-btn:hover{background:#1E3A8A}
+.sync-bar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:.75rem 1.25rem;margin-bottom:1rem;display:flex;align-items:center;gap:.6rem;font-size:.85rem;color:var(--text-secondary);animation:fadeIn .3s ease}
+.sync-bar.syncing{color:var(--blue-tag)}.sync-bar.synced{color:var(--success);border-color:rgba(22,163,74,.2);background:var(--success-light)}.sync-bar.error{color:var(--err);border-color:rgba(220,38,38,.2);background:var(--err-light)}
+.sync-spinner{width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--blue-tag);border-radius:50%;animation:spin .6s linear infinite}
+
+/* SUBMIT FORM */
+.form-progress{display:flex;gap:0;margin-bottom:1.5rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-sm)}
+.fp-step{flex:1;padding:.75rem .25rem;text-align:center;font-size:.78rem;font-weight:500;color:var(--text-muted);background:var(--surface);border-right:1px solid var(--border);cursor:pointer;transition:all .2s;line-height:1.3}
+.fp-step:last-child{border-right:none}.fp-step:hover{background:var(--surface-alt)}
+.fp-step.active{background:var(--accent-light);color:var(--accent);font-weight:700}
+.fp-step.done{background:var(--success-light);color:var(--success)}
+.fp-step.draft{background:var(--blue-light);color:var(--blue-tag)}
+.fp-num{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;border-radius:50%;background:var(--border);color:var(--text-muted);font-size:.7rem;font-weight:700;margin-right:.25rem;vertical-align:middle}
+.fp-step.active .fp-num{background:var(--accent);color:#fff}
+.fp-step.done .fp-num{background:var(--success);color:#fff;animation:checkPop .3s ease}
+.fp-step.draft .fp-num{background:var(--blue-tag);color:#fff}
+.review-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.75rem;box-shadow:var(--shadow-sm);margin-bottom:1rem;animation:fadeUp .3s ease}
+.review-card h2{margin-bottom:.25rem}.rc-sub{color:var(--text-secondary);font-size:.9rem;margin-bottom:1.25rem}
+.rc-section-title{font-family:'Fraunces',serif;font-size:1rem;font-weight:600;margin-bottom:.75rem;color:var(--text);display:flex;align-items:center;gap:.4rem}
+.rc-icon{font-size:1.1rem}
+.score-criteria{display:grid;gap:.75rem;margin-bottom:1.5rem}
+.criterion{padding:.85rem 1rem;background:var(--surface-alt);border:1.5px solid var(--border);border-radius:var(--radius);transition:border-color .2s}
+.criterion.scored{border-color:rgba(45,90,61,.3)}
+.crit-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}
+.crit-label{font-weight:600;font-size:.88rem}.crit-num{font-size:.75rem;color:var(--text-muted)}
+.score-btns{display:flex;gap:.35rem}
+.score-btn{width:48px;height:36px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);font-family:inherit;font-size:.9rem;font-weight:600;color:var(--text-secondary);cursor:pointer;transition:all .15s}
+.score-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
+.score-btn.selected{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 6px rgba(45,90,61,.2);transform:scale(1.05)}
+.crit-desc{font-size:.78rem;color:var(--text-muted);line-height:1.4;margin-top:.35rem}
+.score-label{font-size:.78rem;font-style:italic;color:var(--accent);margin-top:.2rem;font-weight:500;min-height:1.1em}
+.narrative-field{margin-bottom:1.25rem}
+.narrative-field label{display:block;font-size:.88rem;font-weight:600;margin-bottom:.4rem;color:var(--text)}
+.narrative-field .req{font-weight:400;color:var(--text-muted);font-size:.82rem}
+.narrative-field textarea{width:100%;min-height:110px;padding:.75rem 1rem;border:1.5px solid var(--border);border-radius:var(--radius);font-family:inherit;font-size:.92rem;line-height:1.55;color:var(--text);background:var(--bg);resize:vertical;transition:border-color .2s,box-shadow .2s;outline:none}
+.narrative-field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(45,90,61,.1)}
+.narrative-field textarea::placeholder{color:var(--text-muted)}
+.nf-meta{display:flex;justify-content:space-between;align-items:center;margin-top:.3rem}
+.char-count{font-size:.75rem;color:var(--text-muted)}
+.sentence-hint{font-size:.75rem;color:var(--text-muted)}.sentence-hint.ok{color:var(--success)}
+.form-actions{display:flex;gap:.75rem;justify-content:space-between;align-items:center;margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--border)}
+.fa-left{display:flex;gap:.5rem}.fa-right{display:flex;gap:.5rem}
+.btn{padding:.7rem 1.25rem;border-radius:var(--radius);font-family:inherit;font-size:.88rem;font-weight:600;cursor:pointer;transition:all .2s;border:none;display:inline-flex;align-items:center;gap:.35rem}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(45,90,61,.2)}.btn-primary:hover{background:var(--accent-hover)}
+.btn-primary:active{transform:scale(.97)}
+.btn-success{background:var(--success);color:#fff;box-shadow:0 2px 8px rgba(22,163,74,.2)}.btn-success:hover{background:#15803D}
+.btn-secondary{background:var(--surface-alt);color:var(--text);border:1px solid var(--border)}.btn-secondary:hover{border-color:var(--text-muted)}
+.btn-ghost{background:none;color:var(--text-muted);border:none;padding:.5rem .75rem}.btn-ghost:hover{color:var(--text)}
+.btn:disabled{opacity:.5;cursor:not-allowed;pointer-events:none}
+.btn-sm{padding:.4rem .7rem;font-size:.78rem;border-radius:8px}.btn-icon{margin-right:.2rem}
+
+/* FEEDBACK ARCHIVE */
+.archive-thread{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:1rem;overflow:hidden;box-shadow:var(--shadow-sm)}
+.archive-header{padding:1.1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:background .2s;gap:1rem}
+.archive-header:hover{background:var(--surface-alt)}
+.archive-header h3{font-size:1rem}.ah-right{display:flex;align-items:center;gap:.75rem}
+.ah-score{font-family:'Fraunces',serif;font-size:1.05rem;font-weight:700;color:var(--accent)}
+.ah-chevron{transition:transform .2s;color:var(--text-muted);font-size:.9rem}
+.archive-header.open .ah-chevron{transform:rotate(180deg)}
+.archive-body{display:none;padding:0 1.25rem 1.25rem;border-top:1px solid var(--border)}
+.archive-body.open{display:block;animation:fadeIn .2s ease}
+.score-summary{display:flex;gap:.5rem;padding:.85rem 0;flex-wrap:wrap}
+.score-pill{display:flex;align-items:center;gap:.3rem;padding:.3rem .6rem;background:var(--surface-alt);border-radius:6px;font-size:.78rem;border:1px solid var(--border)}
+.sp-label{color:var(--text-muted);font-weight:500}.sp-val{color:var(--accent);font-weight:700}
+.fb-card{padding:1rem 1.15rem;background:var(--surface-alt);border-radius:var(--radius);margin-top:.65rem;border:1px solid var(--border);animation:slideIn .25s ease backwards}
+.fb-card:nth-child(2){animation-delay:.05s}.fb-card:nth-child(3){animation-delay:.1s}
+.fb-from{font-size:.76rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em;margin-bottom:.5rem}
+.fb-scores{display:flex;gap:.25rem;margin-bottom:.65rem;flex-wrap:wrap}
+.fb-sc{padding:.15rem .4rem;background:var(--accent-light);color:var(--accent);font-size:.7rem;font-weight:700;border-radius:4px}
+.fb-text{font-size:.88rem;line-height:1.55;color:var(--text)}
+.fb-label{font-size:.76rem;font-weight:600;color:var(--text-secondary);margin-top:.6rem;margin-bottom:.2rem}
+.faculty-fb{background:var(--gold-light);border-color:var(--gold-border);margin-top:.85rem}.faculty-fb .fb-from{color:var(--gold)}
+.fac-score-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.75rem 0}
+.fac-score-item{display:flex;justify-content:space-between;align-items:center;padding:.45rem .65rem;background:rgba(184,134,11,.06);border-radius:6px;font-size:.82rem}
+.fsi-label{color:var(--text-secondary);font-weight:500}.fsi-val{font-weight:700;color:var(--gold)}
+.fac-total{display:flex;justify-content:space-between;align-items:center;padding:.6rem .75rem;background:rgba(184,134,11,.1);border-radius:8px;margin-top:.5rem;font-weight:600}
+.ft-label{font-size:.88rem;color:var(--text)}.ft-val{font-family:'Fraunces',serif;font-size:1.15rem;color:var(--gold)}
+.fac-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.65rem}
+.fac-tag{padding:.2rem .5rem;background:var(--gold-light);border:1px solid var(--gold-border);border-radius:4px;font-size:.72rem;font-weight:600;color:var(--gold)}
+.fac-comments{margin-top:.75rem;padding:.85rem 1rem;background:#fff;border-radius:var(--radius);border:1px solid var(--gold-border);font-size:.88rem;line-height:1.6;color:var(--text);white-space:pre-wrap}
+.thread-label{display:inline-flex;align-items:center;gap:.3rem;padding:.25rem .6rem;border-radius:6px;font-size:.75rem;font-weight:700;margin-bottom:.5rem}
+.t1{background:#DBEAFE;color:#1E40AF}.t2{background:#E0E7FF;color:#4338CA}.t3{background:#FCE7F3;color:#BE185D}.t4{background:#FEF3C7;color:#B45309}
+.no-data-note{background:var(--surface-alt);border:1px dashed var(--border);border-radius:var(--radius);padding:1rem;text-align:center;font-size:.88rem;color:var(--text-muted);margin-top:.5rem}
+.empty-thread{opacity:.75}.empty-thread .archive-header h3{color:var(--text-muted)}
+.page-header-row{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
+.export-btns{display:flex;gap:.4rem;flex-shrink:0;padding-top:.25rem}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(80px);background:var(--text);color:#fff;padding:.75rem 1.5rem;border-radius:var(--radius);font-size:.9rem;font-weight:500;box-shadow:var(--shadow-lg);z-index:9999;opacity:0;transition:all .3s ease;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--text-muted)}
+.empty-state svg{width:48px;height:48px;stroke:var(--border);margin-bottom:1rem}
+.empty-state h3{color:var(--text-secondary);margin-bottom:.5rem;font-size:1.1rem}
+.empty-state p{font-size:.9rem;max-width:380px;margin:0 auto;line-height:1.5}
+
+/* PRINT */
+@media print{
+  .topbar,.nav-tabs,.export-btns,.toast,.login-wrap{display:none!important}
+  .app-shell{display:block!important}.page{display:none!important}.page.print-active{display:block!important}
+  .main-content{max-width:100%;padding:0}.archive-body{display:block!important}
+  .archive-thread{break-inside:avoid;margin-bottom:1rem}.fb-card{break-inside:avoid}
+  body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .print-header{display:block!important;text-align:center;margin-bottom:1rem;padding-bottom:.75rem;border-bottom:2px solid #2D5A3D}
+  .print-header h2{font-family:'Fraunces',serif;font-size:1.2rem;color:#2D5A3D;margin-bottom:.15rem}
+  .print-header p{font-size:.82rem;color:#6B6660}
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){.dash-cards{grid-template-columns:1fr 1fr}.topbar-thread{display:none}}
+@media(max-width:640px){
+  .main-content{padding:1rem}.dash-cards{grid-template-columns:1fr 1fr}.team-members{grid-template-columns:1fr}
+  .topbar{padding:.6rem 1rem}.topbar-title{font-size:.95rem}.topbar-user span{display:none}
+  .nav-tabs{padding:0 .5rem}.nav-tab{padding:.7rem .65rem;font-size:.82rem}
+  .form-actions{flex-direction:column;gap:.5rem}.fa-left,.fa-right{width:100%}.fa-right{justify-content:flex-end}
+  .deadline-bar{flex-direction:column;gap:.4rem;text-align:center}.dl-left{justify-content:center}
+  .review-card{padding:1.25rem}.score-btns{gap:.25rem}.score-btn{width:42px;height:34px;font-size:.85rem}
+  .fp-step{padding:.6rem .15rem;font-size:.72rem}.fp-num{width:18px;height:18px;font-size:.65rem;margin-right:.15rem}
+  .login-card{padding:2rem 1.5rem}.resume-banner{flex-direction:column;text-align:center}.rb-left{justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+      <h1>TBL Peer Review</h1><p>Student Portal</p>
+    </div>
+    <div id="loginStep1">
+      <div class="login-err" id="loginErr"></div>
+      <div class="login-field"><label>University Email</label>
+        <input type="email" id="loginEmail" placeholder="yourname@rockets.utoledo.edu" autocomplete="email" autofocus>
+      </div>
+      <button class="login-btn" id="sendCodeBtn" onclick="sendVerificationCode()">
+        <span id="sendCodeText">Send Verification Code</span><span id="sendCodeSpinner" style="display:none">Sending&#8230;</span>
+      </button>
+      <div class="login-hint">A 6-digit verification code will be sent to your<br>University of Toledo email to confirm your identity.</div>
+    </div>
+    <div id="loginStep2" style="display:none">
+      <div class="code-sent-msg" id="codeSentMsg">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--success)" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/></svg>
+        <span>Code sent to <strong id="codeSentEmail"></strong></span>
+      </div>
+      <div class="login-err" id="codeErr"></div>
+      <div class="login-field"><label>Verification Code</label>
+        <div class="code-input-wrap"><input type="text" id="loginCode" placeholder="000000" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code"></div>
+      </div>
+      <button class="login-btn" id="verifyBtn" onclick="verifyCode()">
+        <span id="verifyText">Verify &#38; Sign In</span><span id="verifySpinner" style="display:none">Verifying&#8230;</span>
+      </button>
+      <div class="code-actions">
+        <button class="code-link" onclick="resendCode()">Resend code</button>
+        <span class="code-sep">&#183;</span>
+        <button class="code-link" onclick="changeEmail()">Use different email</button>
+      </div>
+      <div class="code-timer" id="codeTimer"></div>
+    </div>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div class="app-shell" id="appShell">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+      <span class="topbar-title">TBL Peer Review</span><span class="topbar-thread" id="topThread"></span>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-user"><div class="topbar-avatar" id="topAvatar"></div><span id="topName"></span></div>
+      <button class="topbar-logout" onclick="doLogout()">Sign Out</button>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-page="dashboard" onclick="showPage('dashboard')">Dashboard</button>
+    <button class="nav-tab" data-page="submit" onclick="showPage('submit')">Submit Reviews <span class="tab-badge" id="submitBadge"></span></button>
+    <button class="nav-tab" data-page="peer-feedback" onclick="showPage('peer-feedback')">Feedback from My Team</button>
+    <button class="nav-tab" data-page="faculty-feedback" onclick="showPage('faculty-feedback')">Feedback from Faculty</button>
+  </div>
+  <div class="main-content">
+    <div class="page active" id="page-dashboard">
+      <div class="dash-greeting"><h1 id="greetingName"></h1><p id="greetingSub"></p></div>
+      <div id="allDoneBanner"></div><div id="resumeBanner"></div><div id="syncBar"></div>
+      <div class="deadline-bar" id="deadlineBar"><div class="dl-left"><span class="dl-icon" id="dlIcon">&#128197;</span><div class="dl-text"><strong>Submission Deadline:</strong> <span id="deadlineText"></span></div></div><div class="dl-time" id="deadlineTime"></div></div>
+      <div class="dash-cards" id="dashCards"></div>
+      <div class="team-section"><h2>Team <span id="teamNum"></span> &#8212; <span id="teamGroup"></span> Group</h2><div class="team-members" id="teamMembers"></div></div>
+    </div>
+    <div class="page" id="page-submit"><div class="form-progress" id="formProgress"></div><div id="reviewFormArea"></div></div>
+    <div class="page" id="page-peer-feedback">
+      <div class="dash-greeting" style="margin-bottom:1rem"><div class="page-header-row"><div><h1>Feedback from My Team</h1><p>Anonymous peer feedback received from your teammates, organized by thread.</p></div>
+        <div class="export-btns"><button class="btn btn-secondary btn-sm" onclick="exportPeerCSV()"><span class="btn-icon">&#128196;</span> CSV</button><button class="btn btn-secondary btn-sm" onclick="printFeedback('peer')"><span class="btn-icon">&#128424;</span> Print / PDF</button></div></div></div>
+      <div id="peerFeedbackArchive"></div>
+    </div>
+    <div class="page" id="page-faculty-feedback">
+      <div class="dash-greeting" style="margin-bottom:1rem"><div class="page-header-row"><div><h1>Feedback from Faculty</h1><p>Faculty review of your peer feedback quality, organized by thread.</p></div>
+        <div class="export-btns"><button class="btn btn-secondary btn-sm" onclick="exportFacultyCSV()"><span class="btn-icon">&#128196;</span> CSV</button><button class="btn btn-secondary btn-sm" onclick="printFeedback('faculty')"><span class="btn-icon">&#128424;</span> Print / PDF</button></div></div></div>
+      <div id="facultyFeedbackArchive"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ================================================================
+// EMBEDDED DATA
+// ================================================================
+const EMBEDDED_CONFIG = {"title":"TBL Peer Feedback","subtitle":"Class of 2030 \u2014 Thread 1","thread":"Thread 1","faculty":{"Faculty 1":{"teams":[1,2,3,4,5,6]},"Faculty 2":{"teams":[7,8,9,10,11,12]},"Faculty 3":{"teams":[13,14,15,16,17,18]},"Faculty 4":{"teams":[19,20,21,22,23,24]},"Faculty 5":{"teams":[25,26,27,28,29,30]},"Faculty 6":{"teams":[31,32,33,34,35,36]},"Dr. Kate (Admin)":{"teams":"all"}}};
+const EMBEDDED_DATA = {"meta":{"class":"Class of 2030","thread":"Thread 1","deadline":"2026-12-15T12:00:00","generated":"2026-11-30T12:00:00","totalStudents":178,"totalTeams":37},"students":[{"name":"Kate Eisenmann (Test)","email":"kathryn.eisenmann@utoledo.edu","team":37,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Test Student A","email":"test.studentA@rockets.utoledo.edu","team":37,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Test Student B","email":"test.studentB@rockets.utoledo.edu","team":37,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Test Student C","email":"test.studentC@rockets.utoledo.edu","team":37,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Ahmad Aldasouqi","email":"Ahmad.Aldasouqi@rockets.utoledo.edu","team":1,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Ariana Aghevli","email":"Ariana.Aghevli@rockets.utoledo.edu","team":1,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Haya Abusafieh","email":"Haya.Abusafieh@rockets.utoledo.edu","team":1,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Megan Bond","email":"Megan.Bond2@rockets.utoledo.edu","team":1,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Zachary Glesius","email":"Zachary.Glesius@rockets.utoledo.edu","team":1,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Cody Chabola","email":"Cody.Chabola@rockets.utoledo.edu","team":2,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Devin Karamol","email":"Devin.Karamol@rockets.utoledo.edu","team":2,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Hainvi Gullapalli","email":"Hainvi.Gullapalli@rockets.utoledo.edu","team":2,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Olivia Chugh","email":"Olivia.Chugh@rockets.utoledo.edu","team":2,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Tristan Chang","email":"Tristan.Chang@rockets.utoledo.edu","team":2,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Emily Hamilton","email":"Emily.Hamilton3@rockets.utoledo.edu","team":3,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Ethan Edelbrock","email":"Ethan.Edelbrock@rockets.utoledo.edu","team":3,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Joshua Jacob","email":"Joshua.Jacob@rockets.utoledo.edu","team":3,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Ryan Lewis","email":"Ryan.Lewis4@rockets.utoledo.edu","team":3,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Yeyun Choi","email":"Yeyun.Choi@rockets.utoledo.edu","team":3,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Erica Foster","email":"Erica.Foster2@rockets.utoledo.edu","team":4,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Michael Chung","email":"Michael.Chung2@rockets.utoledo.edu","team":4,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Michelle Lim","email":"Michelle.Lim@rockets.utoledo.edu","team":4,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Sohan Jadhav","email":"Sohan.Jadhav@rockets.utoledo.edu","team":4,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Yash Kadakia","email":"Yash.Kadakia@rockets.utoledo.edu","team":4,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Adit Padgaonkar","email":"Adit.Padgaonkar@rockets.utoledo.edu","team":5,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Avani Pham","email":"Avani.Pham@rockets.utoledo.edu","team":5,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Benjamin Szymanski","email":"Benjamin.Szymanski@rockets.utoledo.edu","team":5,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Jessica Ding","email":"Jessica.Ding@rockets.utoledo.edu","team":5,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Sophia Liu","email":"Sophia.Liu2@rockets.utoledo.edu","team":5,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Ahmed Naqvi","email":"Ahmed.Naqvi@rockets.utoledo.edu","team":6,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Eli Masters","email":"Christopher.Masters@rockets.utoledo.edu","team":6,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Ella Bunde","email":"Ella.Bunde@rockets.utoledo.edu","team":6,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"RoAnna Pollock","email":"Roanna.Pollock@rockets.utoledo.edu","team":6,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Talya Jeter","email":"Talya.Jeter@rockets.utoledo.edu","team":6,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Arkesh Das","email":"Arkesh.Das@rockets.utoledo.edu","team":7,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Joshua Mason","email":"Joshua.Mason@rockets.utoledo.edu","team":7,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Karley Karban","email":"Karley.Karban@rockets.utoledo.edu","team":7,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Pranami Patel","email":"Pranami.Patel@rockets.utoledo.edu","team":7,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Tina Maly","email":"Tina.Maly@rockets.utoledo.edu","team":7,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Emma Stiffler","email":"EMMA.STIFFLER@ROCKETS.UTOLEDO.EDU","team":8,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Maria Suchoski","email":"Suchoski.Maria@rockets.utoledo.edu","team":8,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Nicholas Wolfe","email":"Nicholas.Wolfe@rockets.utoledo.edu","team":8,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Rawan Farhat","email":"Rawan.Farhat@rockets.utoledo.edu","team":8,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Wonbin Ko","email":"Wonbin.Ko@rockets.utoledo.edu","team":8,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Caroline Wishner-Ramos","email":"Caroline.Wishner-ramos@rockets.utoledo.edu","team":9,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Ritwik Kumar","email":"Ritwik.Kumar@rockets.utoledo.edu","team":9,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Shelby Long","email":"Shelby.Long@rockets.utoledo.edu","team":9,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Areeb Aftab","email":"Areeb.Aftab@rockets.utoledo.edu","team":10,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Dahlia Daboul","email":"Dahlia.Daboul@rockets.utoledo.edu","team":10,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Kendal Rivera","email":"Kendal.Rivera@rockets.utoledo.edu","team":10,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Malik Almasri","email":"Malik.Almasri@rockets.utoledo.edu","team":10,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Nicholas Basista","email":"Nicholas.Basista@rockets.utoledo.edu","team":10,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Grant Gilsenan","email":"Grant.Gilsenan@rockets.utoledo.edu","team":11,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Haarika Kathi","email":"Haarika.Kathi@rockets.utoledo.edu","team":11,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"McKenna Cook","email":"Mckenna.Cook2@rockets.utoledo.edu","team":11,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Regan Carnes","email":"Regan.Carnes@rockets.utoledo.edu","team":11,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Suhas Dantuluri","email":"Suhas.Dantuluri@rockets.utoledo.edu","team":11,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Christopher Mason","email":"Chris.Mason2@rockets.utoledo.edu","team":12,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Demetra Pappas","email":"Demetra.Pappas@rockets.utoledo.edu","team":12,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Hassan Alzayadi","email":"Hassan.Alzayadi@rockets.utoledo.edu","team":12,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Isabella Herrig","email":"Isabella.Herrig@rockets.utoledo.edu","team":12,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Alexander Goldman","email":"Alexander.Goldman@rockets.utoledo.edu","team":13,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Alexandria Olzak","email":"Alexandria.Olzak@rockets.utoledo.edu","team":13,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Jack Erickson","email":"Jack.Erickson@rockets.utoledo.edu","team":13,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Joseph Sauder","email":"Joseph.Sauder@rockets.utoledo.edu","team":13,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Misha Naveed","email":"Misha.Naveed@rockets.utoledo.edu","team":13,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Ava Kirchinger","email":"Ava.Kirchinger@rockets.utoledo.edu","team":14,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Brendan Rothmann","email":"Brendan.Rothmann@rockets.utoledo.edu","team":14,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Davis Millar","email":"Davis.Millar@rockets.utoledo.edu","team":14,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Grace Sanford","email":"Grace.Sanford@rockets.utoledo.edu","team":14,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Nicholas Rambasek","email":"Nicholas.Rambasek@rockets.utoledo.edu","team":14,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Ajay Katwala","email":"Ajay.Katwala@rockets.utoledo.edu","team":15,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Alexandra Long","email":"Alexandra.Long@rockets.utoledo.edu","team":15,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Faith Schrock","email":"Faith.Schrock@rockets.utoledo.edu","team":15,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Jayden Ruiz","email":"Jayden.Ruiz@rockets.utoledo.edu","team":15,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Nishanth Siva","email":"Nishanth.Siva@rockets.utoledo.edu","team":15,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Allyson Walsh","email":"Allyson.Walsh@rockets.utoledo.edu","team":16,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Havish Poluru","email":"Havish.Poluru@rockets.utoledo.edu","team":16,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Hoang Truong","email":"Hoang.Truong@rockets.utoledo.edu","team":16,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Lily Moazampour","email":"Lily.Moazampour@rockets.utoledo.edu","team":16,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Luke Wardrip","email":"Luke.Wardrip@rockets.utoledo.edu","team":16,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Abigail Yakam","email":"Abigail.Yakam@rockets.utoledo.edu","team":17,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Collin Roth","email":"Collin.Roth@rockets.utoledo.edu","team":17,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"John Shultz","email":"John.Shultz@rockets.utoledo.edu","team":17,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Malaika Zaidi","email":"Malaika.Zaidi@rockets.utoledo.edu","team":17,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Shudhant Gautam","email":"Shudhant.Gautam@rockets.utoledo.edu","team":17,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Andrew Zborovsky","email":"Andrew.Zborovsky@rockets.utoledo.edu","team":18,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Jessica Zhukivska","email":"Jessica.Zhukivska@rockets.utoledo.edu","team":18,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Kathleen Ho","email":"Kathleen.Ho@rockets.utoledo.edu","team":18,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Nicholas Shoaf","email":"Nicholas.Shoaf@rockets.utoledo.edu","team":18,"group":"Blue","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Andrew Allsop","email":"Andrew.Allsop@rockets.utoledo.edu","team":19,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Emily Backus","email":"Emily.Backus@rockets.utoledo.edu","team":19,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Gianni DeLucia","email":"Gianni.Delucia@rockets.utoledo.edu","team":19,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Makenna Schroeder","email":"Makenna.Schroeder@rockets.utoledo.edu","team":19,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Vishnu Avanthsa","email":"Vishnu.Avanthsa@rockets.utoledo.edu","team":19,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Alice Lu","email":"Alice.Lu@utoledo.edu","team":20,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Caroline Martin","email":"Caroline.Martin4@rockets.utoledo.edu","team":20,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Helen Cheng","email":"Helen.Cheng@rockets.utoledo.edu","team":20,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Mason Bencurik","email":"Mason.Bencurik@rockets.utoledo.edu","team":20,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Samuel Bassett","email":"Samuel.Bassett@rockets.utoledo.edu","team":20,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Anagaa Nathan","email":"Anagaa.Nathan@rockets.utoledo.edu","team":21,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Matthew Bu","email":"Matthew.Bu@rockets.utoledo.edu","team":21,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Rachel Gulczinski","email":"Rachel.Gulczinski@rockets.utoledo.edu","team":21,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Shawn Jayee","email":"Shawn.Jayee@rockets.utoledo.edu","team":21,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Trey Moore","email":"Trey.Moore@rockets.utoledo.edu","team":21,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Andrew Beard","email":"Andrew.Beard2@rockets.utoledo.edu","team":22,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Colin Kinnersley","email":"Colin.Kinnersley@rockets.utoledo.edu","team":22,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Emily Fitzgerald","email":"Emily.Fitzgerald2@rockets.utoledo.edu","team":22,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"James Paule","email":"James.Paule@rockets.utoledo.edu","team":22,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Lyza Shamy","email":"Lyza.Shamy@rockets.utoledo.edu","team":22,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Cade Leggio","email":"Cade.Leggio@rockets.utoledo.edu","team":23,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Katherine Lindsay","email":"Katherine.Lindsay@rockets.utoledo.edu","team":23,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Leland Slu","email":"Leland.Slu@rockets.utoledo.edu","team":23,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Makahla Schnarre","email":"Makahla.Schnarre@rockets.utoledo.edu","team":23,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Rea Hajredini","email":"Rea.Hajredini@rockets.utoledo.edu","team":23,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Constance Loring","email":"Constance.Loring@rockets.utoledo.edu","team":24,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Ella Salvino","email":"Ella.Salvino@rockets.utoledo.edu","team":24,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Gavin Sluss","email":"Gavin.Sluss@rockets.utoledo.edu","team":24,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Madeleine Finton","email":"Madeleine.Finton@rockets.utoledo.edu","team":24,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Shivum Chokshi","email":"Shivum.Chokshi@rockets.utoledo.edu","team":24,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"George Jacob","email":"George.Jacob@rockets.utoledo.edu","team":25,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Jessica Suan","email":"Jessica.Suan@rockets.utoledo.edu","team":25,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Joelle Obri","email":"Joelle.Obri@rockets.utoledo.edu","team":25,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Siddarth Seenivasa","email":"Siddarth.Seenivasa@rockets.utoledo.edu","team":25,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Vennela Gangasani","email":"Vennela.Gangasani@rockets.utoledo.edu","team":25,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Alea Zelle","email":"Alea.Zelle@rockets.utoledo.edu","team":26,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Andrew Kent","email":"Andrew.Kent@rockets.utoledo.edu","team":26,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Brandon Lee","email":"Brandon.Lee@rockets.utoledo.edu","team":26,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Jessica Singh","email":"Jessica.Singh2@rockets.utoledo.edu","team":26,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Katelyn Stewart","email":"Katelyn.Stewart2@UToledo.Edu","team":26,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Haroon Lughmani","email":"Haroon.Lughmani@rockets.utoledo.edu","team":27,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Melisa Slye","email":"MELISA.SLYE@ROCKETS.UTOLEDO.EDU","team":27,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Shereen Yassine","email":"Shereen.Yassine@rockets.utoledo.edu","team":27,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Theodore Togliatti","email":"Theodore.Togliatti@rockets.utoledo.edu","team":27,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Ayra Abid","email":"Ayra.Abid@rockets.utoledo.edu","team":28,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Jessica Chen","email":"Jessica.Chen@rockets.utoledo.edu","team":28,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Merrick Bay","email":"Merrick.Bay@rockets.utoledo.edu","team":28,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Nitika Arora","email":"Nitika.Arora@rockets.utoledo.edu","team":28,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Osiel Alvarez Leon","email":"Osiel.AlvarezLeon@rockets.utoledo.edu","team":28,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Ahmed Alrubaiei","email":"Ahmed.Alrubaiei@rockets.utoledo.edu","team":29,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Charlotte Brunkalla","email":"Charlotte.Brunkalla@rockets.utoledo.edu","team":29,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Indranshu Das","email":"Indranshu.Das@rockets.utoledo.edu","team":29,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Natalie Crowe","email":"Natalie.Crowe@rockets.utoledo.edu","team":29,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Satkeerth Boyapalli","email":"Satkeerth.Boyapalli@rockets.utoledo.edu","team":29,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Aremiyas Habte","email":"Aremiyas.Habte@rockets.utoledo.edu","team":30,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Ayesha Minhas","email":"Ayesha.Minhas@rockets.utoledo.edu","team":30,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Serena Mehta","email":"Serena.Mehta@rockets.utoledo.edu","team":30,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Trey Herman","email":"Trey.Herman@rockets.utoledo.edu","team":30,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Zachary Buehler","email":"Zachary.Buehler@rockets.utoledo.edu","team":30,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Ajay Sharma","email":"Ajay.Sharma2@rockets.utoledo.edu","team":31,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Ana Clapper","email":"Ana.Clapper@rockets.utoledo.edu","team":31,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Dominic Kestranek","email":"Dominic.Kestranek@rockets.utoledo.edu","team":31,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Izma Casubhoy","email":"Izma.Casubhoy@rockets.utoledo.edu","team":31,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Shahrez Khan","email":"Shahrez.Khan@rockets.utoledo.edu","team":31,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Aashna Lakkaraju","email":"Aashna.Lakkaraju@rockets.utoledo.edu","team":32,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Allison Coffell","email":"Allison.Coffell@rockets.utoledo.edu","team":32,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Lauren Tibbits","email":"Lauren.Tibbits@rockets.utoledo.edu","team":32,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Oliver Lagasse","email":"Oliver.Lagasse@rockets.utoledo.edu","team":32,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Ziv Nachshon","email":"Ziv.Nachshon@rockets.utoledo.edu","team":32,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Douaa Yassine","email":"Douaa.Yassine@rockets.utoledo.edu","team":33,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Jack Burke","email":"Jack.Burke@rockets.utoledo.edu","team":33,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Jenny Wang","email":"Jenny.Wang@rockets.utoledo.edu","team":33,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Stefanie Janevski","email":"Stefanie.Janevski@rockets.utoledo.edu","team":33,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"William Schreiber","email":"William.Schreiber@rockets.utoledo.edu","team":33,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Emily Plump","email":"Emily.Plump@rockets.utoledo.edu","team":34,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Ifunayachi Ogbonna-Ukuku","email":"Ifunayachi.Ogbonna-ukuku@rockets.utoledo.edu","team":34,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"John Shin","email":"John.Shin@rockets.utoledo.edu","team":34,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Jonathan Wang","email":"Jonathan.Wang2@rockets.utoledo.edu","team":34,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Raina Makkar","email":"Raina.Makkar@rockets.utoledo.edu","team":34,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Achintya Kaw","email":"Achintya.Kaw@rockets.utoledo.edu","team":35,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Alexandra Simpson","email":"Alexandra.Simpson@rockets.utoledo.edu","team":35,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Clara Storer","email":"Clara.Storer@rockets.utoledo.edu","team":35,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Eleina Salgia","email":"Eleina.Salgia@rockets.utoledo.edu","team":35,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Nevin Wise","email":"Nevin.Wise@rockets.utoledo.edu","team":35,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Albert Zhu","email":"Albert.Zhu@UToledo.Edu","team":36,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"David Young","email":"David.Young6@rockets.utoledo.edu","team":36,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Lauren Wallrauch","email":"Lauren.Wallrauch@rockets.utoledo.edu","team":36,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]},{"name":"Maggie Verhoff","email":"Maggie.Verhoff@rockets.utoledo.edu","team":36,"group":"Gold","reviewsWritten":0,"late":false,"feedbackWritten":[]}]};
+const EMBEDDED_FACULTY_REVIEWS = [];
+
+// ================================================================
+// PA ENDPOINTS
+// ================================================================
+const PA_SEND_CODE_URL = 'https://default1d6b1707baa94a3da8f8deabfb3d46.7b.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/15/workflows/cbd5135f8ed24f28a6abe7ebaf31098c/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=kNzCeXeCochkskx1S6UfK7kMHzkuJZ9A8cwBxJEblFI';
+const PA_VERIFY_CODE_URL = 'https://default1d6b1707baa94a3da8f8deabfb3d46.7b.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/18/workflows/a2a259755b904c32b4bf4000cb499cda/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=6VH9peU5LgyfhiZoqSUWRTT05OHdLYZP94Ri2MsrER4';
+const PA_SUBMIT_REVIEW_URL = 'https://default1d6b1707baa94a3da8f8deabfb3d46.7b.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/05/workflows/50c55e7d66a844eeafb8ba25d0d27489/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=F-NVwnHHhhJtuM8dd2A1aGNuwOjvgIGlAW9UNsUyRyA';
+const PA_GET_REVIEWS_URL = 'https://default1d6b1707baa94a3da8f8deabfb3d46.7b.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/13/workflows/1ab8e8eed6694f36a41db2c8fd4ddd0c/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=t8uFdORu0AyI9YfPpTJqoj2p7r1Qx0Tyyhu3mQb6rc4';
+
+// ================================================================
+// STATE
+// ================================================================
+let APP_DATA=null,APP_CONFIG=null,currentUser=null,submissions={};
+let pendingEmail='',codeExpiresAt=null,codeTimerInterval=null,currentReviewIdx=0;
+
+const CRITERIA=[
+  {id:'contrib',label:'Contribution to Team',desc:'Actively participates in discussions, shares ideas, and engages with learning activities.'},
+  {id:'prep',label:'Preparation',desc:'Comes prepared for TBL sessions with materials reviewed and ready to discuss.'},
+  {id:'respect',label:'Respect & Professionalism',desc:'Treats teammates with respect, listens actively, and maintains professionalism.'},
+  {id:'collab',label:'Collaboration',desc:'Works cooperatively, builds on others\u2019 ideas, and supports team decisions.'},
+  {id:'communication',label:'Communication',desc:'Explains reasoning clearly, asks thoughtful questions, and contributes to dialogue.'},
+  {id:'reliability',label:'Reliability & Accountability',desc:'Follows through on commitments, shows up consistently, and can be counted on.'}
+];
+const SCORE_LABELS={1:'Below Expectations',2:'Approaching Expectations',3:'Meets Expectations',4:'Exceeds Expectations'};
+const SCORE_ABBREV=['Contrib','Prep','Respect','Collab','Comm','Reliability'];
+
+// ================================================================
+// INIT
+// ================================================================
+async function initApp(){
+  APP_CONFIG=EMBEDDED_CONFIG;APP_DATA=EMBEDDED_DATA;
+  try{const[c,d]=await Promise.all([fetch('config.json').catch(()=>null),fetch('data.json').catch(()=>null)]);
+    if(c&&c.ok)APP_CONFIG=await c.json();if(d&&d.ok)APP_DATA=await d.json();}catch(e){}
+  if(!APP_DATA)return;
+  const sv=sessionStorage.getItem('tbl_student');
+  if(sv){const em=JSON.parse(sv).email;const st=APP_DATA.students.find(s=>s.email.toLowerCase()===em.toLowerCase());
+    if(st){currentUser=st;loadSubmissions();enterApp();return;}}
+}
+
+// ================================================================
+// LOGIN
+// ================================================================
+async function sendVerificationCode(){
+  const email=document.getElementById('loginEmail').value.trim().toLowerCase();
+  const err=document.getElementById('loginErr');err.style.display='none';
+  if(!email||!email.includes('@')){err.textContent='Please enter a valid email address.';err.style.display='block';return;}
+  if(!email.endsWith('@rockets.utoledo.edu')&&!email.endsWith('@utoledo.edu')){err.textContent='Please use your @rockets.utoledo.edu or @utoledo.edu email.';err.style.display='block';return;}
+  if(!APP_DATA){err.textContent='System is loading. Please try again.';err.style.display='block';return;}
+  const student=APP_DATA.students.find(s=>s.email.toLowerCase()===email);
+  if(!student){err.textContent='Email not found in the class roster. Please use your registered university email.';err.style.display='block';return;}
+  pendingEmail=email;
+  if(PA_SEND_CODE_URL){
+    const btn=document.getElementById('sendCodeBtn');
+    document.getElementById('sendCodeText').style.display='none';document.getElementById('sendCodeSpinner').style.display='inline';btn.disabled=true;
+    try{const r=await fetch(PA_SEND_CODE_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({studentEmail:email,studentName:student.name})});
+      if(!r.ok)throw new Error('Status '+r.status);const res=await r.json();codeExpiresAt=new Date(res.expiresAt||Date.now()+600000);
+    }catch(e){err.textContent='Could not send verification code. Please try again.';err.style.display='block';
+      document.getElementById('sendCodeText').style.display='inline';document.getElementById('sendCodeSpinner').style.display='none';btn.disabled=false;return;}
+    document.getElementById('sendCodeText').style.display='inline';document.getElementById('sendCodeSpinner').style.display='none';btn.disabled=false;
+  }else{codeExpiresAt=new Date(Date.now()+600000);console.log('DEMO MODE: Use code 123456');}
+  document.getElementById('loginStep1').style.display='none';document.getElementById('loginStep2').style.display='block';
+  document.getElementById('codeSentEmail').textContent=email;document.getElementById('loginCode').value='';document.getElementById('loginCode').focus();startCodeTimer();
+}
+
+async function verifyCode(){
+  const code=document.getElementById('loginCode').value.trim();const err=document.getElementById('codeErr');err.style.display='none';
+  if(!code||code.length!==6){err.textContent='Please enter the 6-digit code sent to your email.';err.style.display='block';return;}
+  if(codeExpiresAt&&new Date()>codeExpiresAt){err.textContent='Code expired. Please request a new one.';err.style.display='block';return;}
+  if(PA_VERIFY_CODE_URL){
+    const btn=document.getElementById('verifyBtn');document.getElementById('verifyText').style.display='none';document.getElementById('verifySpinner').style.display='inline';btn.disabled=true;
+    try{const r=await fetch(PA_VERIFY_CODE_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({studentEmail:pendingEmail,code:code})});
+      const res=await r.json();if(!r.ok||!res.verified){err.textContent=res.message||'Invalid code. Please try again.';err.style.display='block';
+        document.getElementById('verifyText').style.display='inline';document.getElementById('verifySpinner').style.display='none';btn.disabled=false;return;}
+    }catch(e){err.textContent='Verification failed. Please try again.';err.style.display='block';
+      document.getElementById('verifyText').style.display='inline';document.getElementById('verifySpinner').style.display='none';btn.disabled=false;return;}
+    document.getElementById('verifyText').style.display='inline';document.getElementById('verifySpinner').style.display='none';btn.disabled=false;
+  }else{if(code!=='123456'){err.textContent='Demo mode: use code 123456';err.style.display='block';return;}}
+  const student=APP_DATA.students.find(s=>s.email.toLowerCase()===pendingEmail);
+  if(!student){err.textContent='Student not found.';err.style.display='block';return;}
+  clearInterval(codeTimerInterval);currentUser=student;
+  sessionStorage.setItem('tbl_student',JSON.stringify({email:student.email}));loadSubmissions();enterApp();
+}
+
+function resendCode(){document.getElementById('codeErr').style.display='none';document.getElementById('loginStep2').style.display='none';document.getElementById('loginStep1').style.display='block';clearInterval(codeTimerInterval);sendVerificationCode();}
+function changeEmail(){document.getElementById('loginStep2').style.display='none';document.getElementById('loginStep1').style.display='block';document.getElementById('loginErr').style.display='none';document.getElementById('loginEmail').value='';document.getElementById('loginEmail').focus();clearInterval(codeTimerInterval);pendingEmail='';}
+function startCodeTimer(){clearInterval(codeTimerInterval);const el=document.getElementById('codeTimer');const tick=()=>{if(!codeExpiresAt){el.textContent='';return;}const rem=Math.max(0,codeExpiresAt-new Date());if(rem<=0){el.textContent='Code expired \u2014 please request a new one.';el.style.color='var(--err)';clearInterval(codeTimerInterval);return;}const m=Math.floor(rem/60000),s=Math.floor((rem%60000)/1000);el.textContent='Code expires in '+m+':'+String(s).padStart(2,'0');el.style.color=rem<120000?'var(--warn)':'var(--text-muted)'};tick();codeTimerInterval=setInterval(tick,1000);}
+function doLogout(){sessionStorage.removeItem('tbl_student');currentUser=null;submissions={};pendingEmail='';clearInterval(codeTimerInterval);document.getElementById('loginScreen').style.display='flex';document.getElementById('appShell').style.display='none';document.getElementById('loginStep1').style.display='block';document.getElementById('loginStep2').style.display='none';document.getElementById('loginEmail').value='';document.getElementById('loginErr').style.display='none';document.getElementById('codeErr').style.display='none';}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('loginEmail').addEventListener('keydown',e=>{if(e.key==='Enter')sendVerificationCode();});
+  document.getElementById('loginCode').addEventListener('keydown',e=>{if(e.key==='Enter')verifyCode();});
+  document.getElementById('loginCode').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^0-9]/g,'');});
+  initApp();
+});
+
+// ================================================================
+// SUBMISSIONS
+// ================================================================
+function loadSubmissions(){const k='tbl_stu_'+currentUser.email.replace(/[^a-zA-Z0-9]/g,'_');try{const r=localStorage.getItem(k);submissions=r?JSON.parse(r):{};}catch(e){submissions={};}}
+function saveSubmissions(){const k='tbl_stu_'+currentUser.email.replace(/[^a-zA-Z0-9]/g,'_');localStorage.setItem(k,JSON.stringify(submissions));}
+
+// ================================================================
+// ENTER APP
+// ================================================================
+function enterApp(){
+  document.getElementById('loginScreen').style.display='none';document.getElementById('appShell').style.display='block';
+  const ini=currentUser.name.split(' ').map(n=>n[0]).join('').toUpperCase();
+  document.getElementById('topAvatar').textContent=ini;document.getElementById('topName').textContent=currentUser.name;
+  document.getElementById('topThread').textContent=APP_DATA.meta.thread+'\u00b7 '+APP_DATA.meta.class;
+  renderDashboard();renderSubmitPage();renderPeerFeedbackArchive();renderFacultyFeedbackArchive();showPage('dashboard');updateBadge();restoreFromSharePoint();
+}
+
+// ================================================================
+// NAVIGATION
+// ================================================================
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');document.querySelector('.nav-tab[data-page="'+id+'"]').classList.add('active');}
+function updateBadge(){const tm=getTeammates();const done=tm.filter(t=>submissions[t.email]?.submitted).length;document.getElementById('submitBadge').style.display=done<tm.length?'block':'none';}
+
+// ================================================================
+// HELPERS
+// ================================================================
+function getTeammates(){return APP_DATA.students.filter(s=>s.team===currentUser.team&&s.email!==currentUser.email);}
+function getInitials(name){return name.split(' ').map(n=>n[0]).join('').toUpperCase();}
+function firstName(name){return name.split(' ')[0];}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+function escHTML(str){if(!str)return'';const d=document.createElement('div');d.textContent=str;return d.innerHTML;}
+function formatDeadline(ds){return new Date(ds).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});}
+function timeUntil(ds){const diff=new Date(ds)-new Date();if(diff<=0)return'Past due';const d=Math.floor(diff/864e5),h=Math.floor((diff%864e5)/36e5),m=Math.floor((diff%36e5)/6e4);if(d>0)return d+'d '+h+'h remaining';if(h>0)return h+'h '+m+'m remaining';return m+'m remaining';}
+function countSentences(text){if(!text||!text.trim())return 0;return text.trim().split(/[.!?]+/).filter(s=>s.trim().length>3).length;}
+function formatShortDate(iso){if(!iso)return'';const d=new Date(iso);return(d.getMonth()+1)+'/'+d.getDate()+' '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});}
+
+// ================================================================
+// SHAREPOINT SYNC
+// ================================================================
+async function postReviewToSharePoint(email){
+  if(!PA_SUBMIT_REVIEW_URL)return false;const sub=submissions[email];if(!sub)return false;
+  const tm=APP_DATA.students.find(s=>s.email===email);
+  try{const body={reviewerName:currentUser.name,reviewerEmail:currentUser.email,reviewerTeam:currentUser.team,
+    aboutName:tm?.name||'',aboutEmail:email,thread:APP_CONFIG?.thread||APP_DATA.meta.thread||'',
+    className:APP_DATA.meta.class||'',contrib:sub.scores?.contrib||0,prep:sub.scores?.prep||0,
+    respect:sub.scores?.respect||0,collab:sub.scores?.collab||0,communication:sub.scores?.communication||0,
+    reliability:sub.scores?.reliability||0,valuable:sub.valuable||'',improvement:sub.improvement||'',
+    submittedAt:sub.submittedAt||new Date().toISOString()};
+    const r=await fetch(PA_SUBMIT_REVIEW_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(r.ok){submissions[email].spSynced=true;saveSubmissions();return true;}return false;
+  }catch(e){console.warn('PA submit error:',e);return false;}
+}
+
+async function restoreFromSharePoint(){
+  if(!PA_GET_REVIEWS_URL)return;const syncEl=document.getElementById('syncBar');
+  syncEl.innerHTML='<div class="sync-bar syncing"><div class="sync-spinner"></div>Syncing your progress across devices\u2026</div>';
+  try{const r=await fetch(PA_GET_REVIEWS_URL,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({reviewerEmail:currentUser.email,thread:APP_CONFIG?.thread||APP_DATA.meta.thread||'',className:APP_DATA.meta.class||''})});
+    if(!r.ok)throw new Error('Status '+r.status);const data=await r.json();let restored=0;
+    if(data.reviews&&Array.isArray(data.reviews)){data.reviews.forEach(r=>{
+      const ae=(r.AboutEmail||r.aboutEmail||'').toLowerCase();if(!ae)return;
+      const local=submissions[ae];
+      if(!local?.submitted||(r.SubmittedAt&&new Date(r.SubmittedAt||r.submittedAt)>new Date(local.submittedAt||0))){
+        submissions[ae]={scores:{contrib:r.Contrib||r.contrib||0,prep:r.Prep||r.prep||0,respect:r.Respect||r.respect||0,
+          collab:r.Collab||r.collab||0,communication:r.Communication||r.communication||0,reliability:r.Reliability||r.reliability||0},
+          valuable:r.Valuable||r.valuable||'',improvement:r.Improvement||r.improvement||'',
+          submitted:true,submittedAt:r.SubmittedAt||r.submittedAt,spSynced:true};restored++;}});
+      if(restored>0){saveSubmissions();renderDashboard();renderSubmitPage();updateBadge();
+        syncEl.innerHTML='<div class="sync-bar synced">\u2601\ufe0f Restored '+restored+' submitted review'+(restored>1?'s':'')+' from your previous session.</div>';
+        setTimeout(()=>{syncEl.innerHTML='';},5000);}else{syncEl.innerHTML='';}
+    }else{syncEl.innerHTML='';}
+  }catch(e){console.warn('Restore error:',e);syncEl.innerHTML='<div class="sync-bar error">\u26a0\ufe0f Could not sync from server. Your local drafts are safe.</div>';setTimeout(()=>{syncEl.innerHTML='';},4000);}
+}
+
+// ================================================================
+// DASHBOARD
+// ================================================================
+function renderDashboard(){
+  const fn=firstName(currentUser.name);const h=new Date().getHours();
+  const greet=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  document.getElementById('greetingName').textContent=greet+', '+fn;
+  document.getElementById('greetingSub').textContent=APP_DATA.meta.class+' \u00b7 '+APP_DATA.meta.thread+' \u00b7 Team '+currentUser.team+' ('+currentUser.group+' Group)';
+  const dl=APP_DATA.meta.deadline;document.getElementById('deadlineText').textContent=formatDeadline(dl);document.getElementById('deadlineTime').textContent=timeUntil(dl);
+  const diff=new Date(dl)-new Date();const bar=document.getElementById('deadlineBar');bar.className='deadline-bar';
+  const teammates=getTeammates();const doneCount=teammates.filter(t=>submissions[t.email]?.submitted).length;
+  const draftCount=teammates.filter(t=>{const s=submissions[t.email];return s&&!s.submitted&&(s.valuable||s.improvement||Object.keys(s.scores||{}).length>0);}).length;
+  if(doneCount===teammates.length&&teammates.length>0){bar.classList.add('complete');document.getElementById('dlIcon').innerHTML='\u2705';}
+  else if(diff<864e5&&diff>0){bar.classList.add('urgent');document.getElementById('dlIcon').innerHTML='\u26a0\ufe0f';}
+  else{document.getElementById('dlIcon').innerHTML='\ud83d\udcc5';}
+  const bannerEl=document.getElementById('allDoneBanner');
+  if(doneCount===teammates.length&&teammates.length>0){bannerEl.innerHTML='<div class="all-done"><div class="ad-icon">\ud83c\udf89</div><h3>All Reviews Submitted!</h3><p>You\u2019ve completed peer reviews for all '+teammates.length+' teammates. Great work, '+fn+'!</p></div>';}else{bannerEl.innerHTML='';}
+  const resumeEl=document.getElementById('resumeBanner');
+  if(draftCount>0&&doneCount<teammates.length){const fdi=teammates.findIndex(t=>{const s=submissions[t.email];return s&&!s.submitted&&(s.valuable||s.improvement||Object.keys(s.scores||{}).length>0);});
+    resumeEl.innerHTML='<div class="resume-banner"><div class="rb-left"><span class="rb-icon">\ud83d\udcdd</span><div class="rb-text"><strong>'+draftCount+' draft'+(draftCount>1?'s':'')+' saved</strong> on this device. '+(doneCount>0?doneCount+' review'+(doneCount>1?'s':'')+' already submitted. ':'')+'Pick up where you left off!</div></div><button class="rb-btn" onclick="currentReviewIdx='+fdi+';showPage('submit');renderSubmitPage();">Continue Reviews</button></div>';
+  }else if(doneCount>0&&doneCount<teammates.length&&draftCount===0){const npi=teammates.findIndex(t=>!submissions[t.email]?.submitted);
+    resumeEl.innerHTML='<div class="resume-banner"><div class="rb-left"><span class="rb-icon">\u2705</span><div class="rb-text"><strong>'+doneCount+'/'+teammates.length+' reviews submitted.</strong> '+(teammates.length-doneCount)+' teammate'+(teammates.length-doneCount>1?'s':'')+' still need'+(teammates.length-doneCount===1?'s':'')+' your feedback.</div></div><button class="rb-btn" onclick="currentReviewIdx='+(npi>=0?npi:0)+';showPage('submit');renderSubmitPage();">Continue</button></div>';
+  }else{resumeEl.innerHTML='';}
+  let avgScore='\u2014',avgSub='submit reviews to see',allScores=[];
+  teammates.forEach(t=>{if(submissions[t.email]?.scores)allScores.push(...Object.values(submissions[t.email].scores));});
+  if(allScores.length>0){avgScore=(allScores.reduce((a,b)=>a+b,0)/allScores.length).toFixed(1);avgSub='across '+allScores.length+' ratings';}
+  document.getElementById('dashCards').innerHTML='<div class="dash-card c-accent"><div class="dc-label">Your Team</div><div class="dc-value">Team '+currentUser.team+'</div><div class="dc-sub">'+currentUser.group+' Group</div></div><div class="dash-card c-gold"><div class="dc-label">Reviews Due</div><div class="dc-value">'+teammates.length+'</div><div class="dc-sub">teammates to evaluate</div></div><div class="dash-card '+(doneCount===teammates.length?'c-success':'c-warn')+'"><div class="dc-label">Completed</div><div class="dc-value">'+doneCount+'/'+teammates.length+'</div><div class="dc-sub">'+(doneCount===teammates.length?'All reviews complete!':((teammates.length-doneCount)+' remaining'))+'</div></div><div class="dash-card"><div class="dc-label">Avg Score Given</div><div class="dc-value">'+avgScore+'</div><div class="dc-sub">'+avgSub+'</div></div>';
+  document.getElementById('teamNum').textContent=currentUser.team;document.getElementById('teamGroup').textContent=currentUser.group;
+  const mc=document.getElementById('teamMembers');mc.innerHTML='';
+  const selfEl=document.createElement('div');selfEl.className='team-member self';
+  selfEl.innerHTML='<div class="tm-avatar">'+getInitials(currentUser.name)+'</div><div class="tm-info"><div class="tm-name">'+currentUser.name+'</div><div class="tm-role">'+currentUser.email+'</div></div><span class="tm-status self-tag">You</span>';mc.appendChild(selfEl);
+  teammates.forEach((t,i)=>{const sub=submissions[t.email];const isDone=sub?.submitted;const hasDraft=sub&&!isDone&&(sub.valuable||sub.improvement||Object.keys(sub.scores||{}).length>0);const synced=sub?.spSynced;
+    let sc,st;if(isDone){sc='done';st='\u2713 Submitted'+(synced?' \u2601':'');}else if(hasDraft){sc='draft';st='\u270f Draft';}else{sc='pending';st='Pending';}
+    const el=document.createElement('div');el.className='team-member clickable';
+    el.innerHTML='<div class="tm-avatar">'+getInitials(t.name)+'</div><div class="tm-info"><div class="tm-name">'+t.name+'</div><div class="tm-role">'+(isDone?'Submitted '+formatShortDate(sub.submittedAt):(hasDraft?'Draft in progress':'Teammate'))+'</div></div><span class="tm-status '+sc+'">'+st+'</span>';
+    el.onclick=()=>{currentReviewIdx=i;showPage('submit');renderSubmitPage();};mc.appendChild(el);});
+}
+
+// ================================================================
+// SUBMIT REVIEWS
+// ================================================================
+function renderSubmitPage(){
+  const teammates=getTeammates();if(!teammates.length){document.getElementById('reviewFormArea').innerHTML='<div class="empty-state"><h3>No teammates found</h3><p>Your team roster hasn\u2019t been loaded yet.</p></div>';return;}
+  const fp=document.getElementById('formProgress');fp.innerHTML='';
+  teammates.forEach((t,i)=>{const isDone=submissions[t.email]?.submitted;const sub=submissions[t.email];const hasDraft=sub&&!isDone&&(sub.valuable||sub.improvement||Object.keys(sub.scores||{}).length>0);
+    const step=document.createElement('div');step.className='fp-step'+(i===currentReviewIdx?' active':'')+(isDone?' done':'')+(hasDraft&&!isDone?' draft':'');
+    step.innerHTML='<span class="fp-num">'+(isDone?'\u2713':(hasDraft?'\u270f':(i+1)))+'</span>'+firstName(t.name);
+    step.onclick=()=>{currentReviewIdx=i;renderSubmitPage();};fp.appendChild(step);});
+  renderReviewForm(teammates[currentReviewIdx]);
+}
+
+function renderReviewForm(teammate){
+  const area=document.getElementById('reviewFormArea');const ex=submissions[teammate.email]||{};const sc=ex.scores||{};const isSub=ex.submitted;
+  let html='<div class="review-card"><h2>Review for '+teammate.name+'</h2>';
+  html+='<p class="rc-sub">Team '+teammate.team+' \u00b7 '+teammate.group+' Group'+(isSub?' \u00b7 <span style="color:var(--success);font-weight:600">\u2713 Submitted</span>':'')+'</p>';
+  html+='<div class="rc-section-title"><span class="rc-icon">\ud83d\udcca</span> Quantitative Evaluation</div>';
+  html+='<p style="font-size:.85rem;color:var(--text-secondary);margin-bottom:.85rem;">Rate '+firstName(teammate.name)+' from 1 (Below Expectations) to 4 (Exceeds Expectations) on each criterion.</p>';
+  html+='<div class="score-criteria">';
+  CRITERIA.forEach((c,ci)=>{const sv=sc[c.id]||0;
+    html+='<div class="criterion'+(sv?' scored':'')+'" id="crit_'+c.id+'"><div class="crit-header"><span class="crit-label">'+c.label+'</span><span class="crit-num">'+(ci+1)+'/6</span></div>';
+    html+='<div class="score-btns" data-crit="'+c.id+'">';
+    for(let n=1;n<=4;n++)html+='<button class="score-btn'+(sv===n?' selected':'')+'" onclick="selectScore(\''+teammate.email+'\',\''+c.id+'\','+n+',this)">'+n+'</button>';
+    html+='</div><div class="crit-desc">'+c.desc+'</div><div class="score-label" id="sl_'+c.id+'">'+(sv?SCORE_LABELS[sv]:'')+'</div></div>';});
+  const sv=ex.valuable||'',si=ex.improvement||'',svS=countSentences(sv),siS=countSentences(si);
+  html+='</div><div class="rc-section-title" style="margin-top:1.5rem"><span class="rc-icon">\u270d\ufe0f</span> Narrative Feedback</div>';
+  html+='<div class="narrative-field"><label>Most Valuable Contribution <span class="req">(2\u20133 sentences required)</span></label>';
+  html+='<textarea id="nf_valuable" placeholder="Describe the most valuable thing this teammate contributes. Be specific \u2014 reference particular sessions, behaviors, or examples." oninput="onNarrativeInput(\''+teammate.email+'\')">'+escHTML(sv)+'</textarea>';
+  html+='<div class="nf-meta"><span class="sentence-hint'+(svS>=2?' ok':'')+'" id="sh_val">'+svS+'/2 sentences</span><span class="char-count" id="cc_val">'+sv.length+' chars</span></div></div>';
+  html+='<div class="narrative-field"><label>Suggestion for Improvement <span class="req">(2\u20133 sentences required)</span></label>';
+  html+='<textarea id="nf_improvement" placeholder="Describe one area where this teammate could improve. Frame it constructively \u2014 what specific behavior change would help the team?" oninput="onNarrativeInput(\''+teammate.email+'\')">'+escHTML(si)+'</textarea>';
+  html+='<div class="nf-meta"><span class="sentence-hint'+(siS>=2?' ok':'')+'" id="sh_imp">'+siS+'/2 sentences</span><span class="char-count" id="cc_imp">'+si.length+' chars</span></div></div>';
+  html+='<div class="form-actions"><div class="fa-left"><button class="btn btn-secondary" onclick="navReview(-1)"'+(currentReviewIdx===0?' disabled':'')+'>\u2190 Previous</button></div><div class="fa-right">';
+  html+='<button class="btn btn-ghost" onclick="autoSaveReview(\''+teammate.email+'\');toast(\'Draft saved\')">Save Draft</button>';
+  if(isSub)html+='<button class="btn btn-success" onclick="submitReview(\''+teammate.email+'\')">\u2713 Update & Next \u2192</button>';
+  else html+='<button class="btn btn-primary" onclick="submitReview(\''+teammate.email+'\')">Submit & Next \u2192</button>';
+  html+='</div></div></div>';area.innerHTML=html;
+}
+
+function selectScore(email,critId,score,btn){btn.parentElement.querySelectorAll('.score-btn').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');document.getElementById('sl_'+critId).textContent=SCORE_LABELS[score];document.getElementById('crit_'+critId).classList.add('scored');if(!submissions[email])submissions[email]={};if(!submissions[email].scores)submissions[email].scores={};submissions[email].scores[critId]=score;saveSubmissions();}
+function onNarrativeInput(email){autoSaveReview(email);const v=document.getElementById('nf_valuable'),im=document.getElementById('nf_improvement');
+  if(v){const sc=countSentences(v.value);document.getElementById('cc_val').textContent=v.value.length+' chars';const sh=document.getElementById('sh_val');sh.textContent=sc+'/2 sentences';sh.className='sentence-hint'+(sc>=2?' ok':'');}
+  if(im){const sc=countSentences(im.value);document.getElementById('cc_imp').textContent=im.value.length+' chars';const sh=document.getElementById('sh_imp');sh.textContent=sc+'/2 sentences';sh.className='sentence-hint'+(sc>=2?' ok':'');}
+}
+function autoSaveReview(email){if(!submissions[email])submissions[email]={};const v=document.getElementById('nf_valuable'),im=document.getElementById('nf_improvement');if(v)submissions[email].valuable=v.value;if(im)submissions[email].improvement=im.value;saveSubmissions();}
+
+function submitReview(email){
+  autoSaveReview(email);const sub=submissions[email]||{};const scores=sub.scores||{};
+  const filled=CRITERIA.filter(c=>scores[c.id]&&scores[c.id]>0);
+  if(filled.length<CRITERIA.length){toast('Please rate all 6 criteria before submitting.');return;}
+  const val=(sub.valuable||'').trim(),imp=(sub.improvement||'').trim();
+  if(countSentences(val)<2){toast('Please write at least 2 sentences for Most Valuable Contribution.');return;}
+  if(countSentences(imp)<2){toast('Please write at least 2 sentences for Suggestion for Improvement.');return;}
+  submissions[email].submitted=true;submissions[email].submittedAt=new Date().toISOString();saveSubmissions();
+  const tmName=firstName(APP_DATA.students.find(s=>s.email===email).name);toast('\u2713 Review for '+tmName+' submitted!');
+  postReviewToSharePoint(email).then(ok=>{if(ok)renderDashboard();else if(PA_SUBMIT_REVIEW_URL)toast('\u26a0 Saved locally. Cloud sync will retry next time.');});
+  const teammates=getTeammates();if(currentReviewIdx<teammates.length-1)currentReviewIdx++;
+  renderSubmitPage();renderDashboard();updateBadge();
+}
+function navReview(dir){const tm=getTeammates();const next=currentReviewIdx+dir;if(next>=0&&next<tm.length){if(tm[currentReviewIdx])autoSaveReview(tm[currentReviewIdx].email);currentReviewIdx=next;renderSubmitPage();}}
+
+// ================================================================
+// PEER FEEDBACK ARCHIVE
+// ================================================================
+function renderPeerFeedbackArchive(){
+  const container=document.getElementById('peerFeedbackArchive');const byThread={};const threadKey=APP_DATA.meta.thread;
+  byThread[threadKey]={class:APP_DATA.meta.class,reviews:[]};
+  APP_DATA.students.forEach(s=>{if(s.email===currentUser.email)return;s.feedbackWritten.forEach(fw=>{
+    if((fw.aboutEmail&&fw.aboutEmail.toLowerCase()===currentUser.email.toLowerCase())||fw.about===currentUser.name)
+      byThread[threadKey].reviews.push({scores:fw.scores,valuable:fw.valuable,improvement:fw.improvement});});});
+  let html='';const threadOrder=['Thread 4','Thread 3','Thread 2','Thread 1'];
+  threadOrder.forEach(thr=>{const data=byThread[thr];const hasData=data&&data.reviews.length>0;const n=hasData?data.reviews.length:0;const thrNum=thr.replace('Thread ','');const thrClass='t'+thrNum;
+    html+='<div class="archive-thread'+(hasData?'':' empty-thread')+'"><div class="archive-header'+(hasData?' open':'')+'" onclick="toggleArchive(this)">';
+    html+='<div><span class="thread-label '+thrClass+'">'+thr+'</span><h3 style="margin-top:.25rem">'+thr+(hasData?' \u2014 '+(data.class||APP_DATA.meta.class):'')+'</h3></div>';
+    html+='<div class="ah-right">';
+    if(hasData)html+='<span class="ah-score">'+n+' review'+(n!==1?'s':'')+'</span>';
+    else html+='<span class="ah-score" style="color:var(--text-muted);font-weight:500;font-family:\'DM Sans\',sans-serif;font-size:.85rem;">Not yet available</span>';
+    html+='<span class="ah-chevron">\u25bc</span></div></div><div class="archive-body'+(hasData?' open':'')+'">';
+    if(!hasData){html+='<div class="no-data-note">Peer feedback for '+thr+' will appear here once the review cycle is complete and results are released.</div>';}
+    else{const avgScores=[0,0,0,0,0,0];data.reviews.forEach(fb=>{fb.scores.forEach((s,i)=>{avgScores[i]+=s;});});
+      const avgStrs=avgScores.map(s=>(s/n).toFixed(1));const overallAvg=(avgScores.reduce((a,b)=>a+b,0)/(n*6)).toFixed(2);
+      html+='<div class="score-summary">';SCORE_ABBREV.forEach((lab,i)=>{html+='<div class="score-pill"><span class="sp-label">'+lab+'</span><span class="sp-val">'+avgStrs[i]+'</span></div>';});
+      html+='<div class="score-pill" style="border-color:var(--accent);background:var(--accent-light)"><span class="sp-label" style="color:var(--accent)">Overall</span><span class="sp-val">'+overallAvg+'</span></div></div>';
+      data.reviews.forEach((fb,i)=>{html+='<div class="fb-card"><div class="fb-from">Teammate '+(i+1)+' (Anonymous)</div><div class="fb-scores">';
+        fb.scores.forEach((s,si)=>{html+='<span class="fb-sc">'+SCORE_ABBREV[si]+': '+s+'</span>';});
+        html+='</div><div class="fb-label">Most Valuable Contribution</div><div class="fb-text">'+escHTML(fb.valuable)+'</div>';
+        html+='<div class="fb-label" style="margin-top:.6rem">Suggestion for Improvement</div><div class="fb-text">'+escHTML(fb.improvement)+'</div></div>';});}
+    html+='</div></div>';});container.innerHTML=html;
+}
+
+// ================================================================
+// FACULTY FEEDBACK ARCHIVE
+// ================================================================
+function renderFacultyFeedbackArchive(){
+  const container=document.getElementById('facultyFeedbackArchive');const email=currentUser.email.toLowerCase();
+  const myReviews=(typeof EMBEDDED_FACULTY_REVIEWS!=='undefined'?EMBEDDED_FACULTY_REVIEWS:[]).filter(r=>r.e===email);
+  const byThread={};myReviews.forEach(r=>{if(!byThread[r.t])byThread[r.t]=[];byThread[r.t].push(r);});
+  let html='';const threadOrder=['Thread 4','Thread 3','Thread 2','Thread 1'];
+  threadOrder.forEach(thr=>{const reviews=byThread[thr];const hasData=reviews&&reviews.length>0;const thrNum=thr.replace('Thread ','');const thrClass='t'+thrNum;
+    html+='<div class="archive-thread'+(hasData?'':' empty-thread')+'"><div class="archive-header'+(hasData?' open':'')+'" onclick="toggleArchive(this)">';
+    html+='<div><span class="thread-label '+thrClass+'">'+thr+'</span><h3 style="margin-top:.25rem">Faculty Review \u2014 '+thr+'</h3></div>';
+    html+='<div class="ah-right">';
+    if(hasData){const r=reviews[0];html+='<span class="ah-score" style="color:var(--gold)">'+r.qt+'/12 ('+r.tp.toFixed(1)+'%)</span>';}
+    else html+='<span class="ah-score" style="color:var(--text-muted);font-weight:500;font-family:\'DM Sans\',sans-serif;font-size:.85rem;">Not yet available</span>';
+    html+='<span class="ah-chevron">\u25bc</span></div></div><div class="archive-body'+(hasData?' open':'')+'">';
+    if(!hasData){html+='<div class="no-data-note">Faculty feedback for '+thr+' will appear here once faculty have completed their review and scores are released.</div>';}
+    else{const r=reviews[0];
+      html+='<div class="fac-score-grid">';
+      [{label:'Specific Behaviors Described',val:r.bs},{label:'Constructive Tone',val:r.ts},{label:'Descriptive vs. Evaluative',val:r.ds},{label:'Length & Formatting',val:r.fs}].forEach(sc=>{
+        html+='<div class="fac-score-item"><span class="fsi-label">'+sc.label+'</span><span class="fsi-val">'+sc.val+'/3</span></div>';});
+      html+='</div><div class="fac-total"><span class="ft-label">Total Qualitative Score</span><span class="ft-val">'+r.qt+'/12 ('+r.tp.toFixed(1)+'%)</span></div>';
+      if(r.tg){const tags=r.tg.split(';').map(t=>t.trim()).filter(t=>t);if(tags.length>0){html+='<div class="fac-tags">';tags.forEach(tag=>{html+='<span class="fac-tag">'+escHTML(tag)+'</span>';});html+='</div>';}}
+      html+='<div class="fb-label" style="margin-top:.85rem;font-size:.82rem;">Faculty Comments</div><div class="fac-comments">'+escHTML(r.fc)+'</div>';
+      if(r.la&&r.la.toUpperCase()==='YES')html+='<div style="margin-top:.6rem;padding:.4rem .65rem;background:var(--err-light);border:1px solid #FECACA;border-radius:6px;font-size:.82rem;color:var(--err);font-weight:600;">\u26a0 Submitted late</div>';}
+    html+='</div></div>';});container.innerHTML=html;
+}
+
+function toggleArchive(el){el.classList.toggle('open');el.nextElementSibling.classList.toggle('open');}
+
+// ================================================================
+// EXPORT
+// ================================================================
+function csvEsc(val){if(!val)return'';const s=String(val).replace(/"/g,'""');return s.includes(',')||s.includes('"')||s.includes('\n')?'"'+s+'"':s;}
+function downloadFile(filename,content,mime){const blob=new Blob([content],{type:mime});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);}
+
+function exportPeerCSV(){
+  const email=currentUser.email.toLowerCase();const rows=[];
+  APP_DATA.students.forEach(s=>{if(s.email===currentUser.email)return;s.feedbackWritten.forEach(fw=>{
+    if((fw.aboutEmail&&fw.aboutEmail.toLowerCase()===email)||fw.about===currentUser.name)
+      rows.push({thread:APP_DATA.meta.thread,class:APP_DATA.meta.class,reviewer:'Anonymous',contrib:fw.scores[0]||'',prep:fw.scores[1]||'',respect:fw.scores[2]||'',collab:fw.scores[3]||'',comm:fw.scores[4]||'',reliability:fw.scores[5]||'',total:fw.scores.reduce((a,b)=>a+b,0),valuable:fw.valuable||'',improvement:fw.improvement||''});});});
+  if(rows.length===0){toast('No peer feedback data to export.');return;}
+  let csv='Thread,Class,Reviewer,Contribution,Preparation,Respect,Collaboration,Communication,Reliability,Total,Most Valuable Contribution,Suggestion for Improvement\n';
+  rows.forEach(r=>{csv+=[r.thread,r.class,r.reviewer,r.contrib,r.prep,r.respect,r.collab,r.comm,r.reliability,r.total,csvEsc(r.valuable),csvEsc(r.improvement)].join(',')+"\n";});
+  downloadFile(currentUser.name.replace(/\s+/g,'_')+'_Peer_Feedback.csv',csv,'text/csv');toast('\u2713 Downloaded');
+}
+
+function exportFacultyCSV(){
+  const email=currentUser.email.toLowerCase();
+  const myReviews=(typeof EMBEDDED_FACULTY_REVIEWS!=='undefined'?EMBEDDED_FACULTY_REVIEWS:[]).filter(r=>r.e===email);
+  if(myReviews.length===0){toast('No faculty feedback data to export.');return;}
+  let csv='Thread,Behaviors Score,Tone Score,Descriptive Score,Formatting Score,Total (out of 12),Percentage,Faculty Comments\n';
+  myReviews.forEach(r=>{csv+=[r.t,r.bs,r.ts,r.ds,r.fs,r.qt,r.tp.toFixed(1)+'%',csvEsc(r.fc)].join(',')+"\n";});
+  downloadFile(currentUser.name.replace(/\s+/g,'_')+'_Faculty_Feedback.csv',csv,'text/csv');toast('\u2713 Downloaded');
+}
+
+function printFeedback(type){
+  const pageId=type==='peer'?'page-peer-feedback':'page-faculty-feedback';const pageEl=document.getElementById(pageId);
+  pageEl.querySelectorAll('.archive-body').forEach(b=>b.classList.add('open'));pageEl.querySelectorAll('.archive-header').forEach(h=>h.classList.add('open'));
+  let ph=pageEl.querySelector('.print-header');if(!ph){ph=document.createElement('div');ph.className='print-header';ph.style.display='none';pageEl.insertBefore(ph,pageEl.firstChild);}
+  const title=type==='peer'?'Peer Feedback Report':'Faculty Feedback Report';
+  ph.innerHTML='<h2>TBL '+title+'</h2><p>'+currentUser.name+' \u2014 Team '+currentUser.team+' ('+currentUser.group+' Group) \u2014 '+APP_DATA.meta.class+'</p><p style="font-size:.75rem;margin-top:.25rem;">Generated '+new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+'</p>';
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('print-active'));pageEl.classList.add('print-active');window.print();pageEl.classList.remove('print-active');
+}
+
+// ================================================================
+// BOOT
+// ================================================================
+initApp();
+</script>
+</body>
+</html>
